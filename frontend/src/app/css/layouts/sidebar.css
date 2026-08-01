@@ -66,7 +66,8 @@
 
 /* Menu Item */
 .minimized-sidebar-item[data-slot="sidebar-menu-button"],
-.minimized-sidebar-item [data-slot="sidebar-menu-button"] {
+.minimized-sidebar-item [data-slot="sidebar-menu-button"],
+.minimized-sidebar-item {
   position: relative;
   width: 48px !important;
   height: 48px !important;
@@ -82,39 +83,41 @@
   border: 0 !important;
   border-radius: 9999px !important;
   background: transparent !important;
-  color: var(--color-darklink);
+  color: #64748B !important;
   box-shadow: none !important;
-  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+  transition: all .2s ease;
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]>div:first-child,
 .minimized-sidebar-item svg {
-  width: 40px;
-  height: 40px;
+  width: 24px !important;
+  height: 24px !important;
   display: grid;
-  flex: 0 0 40px;
+  flex: 0 0 24px;
   place-items: center;
   border-radius: 9999px;
   background: transparent;
+  color: #64748B !important;
+  opacity: 1 !important;
   transition: all .2s ease;
 }
 
-/* Hover */
+/* Hover - Hanya Ikon Menyala */
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item:hover {
   background: transparent !important;
-  color: var(--color-primary) !important;
-  transform: translateY(-1px);
+  color: #0284C7 !important;
+  transform: scale(1.12);
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover>div:first-child,
 .minimized-sidebar-item:hover svg {
-  background: var(--color-lightprimary);
-  color: var(--color-primary);
-  border-radius: 9999px;
+  background: transparent !important;
+  color: #0284C7 !important;
+  filter: drop-shadow(0 0 5px rgba(2, 132, 199, 0.4));
 }
 
 /* Active / Selected Fix */
@@ -123,7 +126,7 @@
 .minimized-sidebar-item.is-selected [data-slot="sidebar-menu-button"],
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] {
   background: transparent !important;
-  color: var(--color-primary) !important;
+  color: #0284C7 !important;
 }
 
 .minimized-sidebar-item.is-active[data-slot="sidebar-menu-button"]>div:first-child,
@@ -134,7 +137,9 @@
   background: #0284C7 !important;
   color: #FFFFFF !important;
   border-radius: 9999px !important;
-  padding: 8px;
+  padding: 6px;
+  width: 38px !important;
+  height: 38px !important;
   box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
 }
 

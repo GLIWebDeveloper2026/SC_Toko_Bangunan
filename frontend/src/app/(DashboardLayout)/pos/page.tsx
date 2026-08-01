@@ -348,11 +348,10 @@ export default function POSPage() {
                     key={prod.id}
                     onClick={() => !isOutOfStock && handleSelectProduct(prod)}
                     disabled={isOutOfStock}
-                    className={`text-left p-3.5 rounded-xl border transition flex flex-col justify-between ${
-                      isOutOfStock
+                    className={`text-left p-3.5 rounded-xl border transition flex flex-col justify-between ${isOutOfStock
                         ? 'opacity-50 border-gray-200 bg-gray-50 cursor-not-allowed'
                         : 'border-gray-200 dark:border-gray-700 hover:border-blue-500 hover:shadow-md bg-white dark:bg-gray-800'
-                    }`}
+                      }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1">
