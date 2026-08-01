@@ -117,7 +117,7 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
       className={`fixed left-0 top-0 border-r border-slate-100 dark:border-slate-800/80 shadow-xs bg-background z-10 h-screen transition-all duration-300 ${
         isCollapsed ? 'w-[80px]' : 'w-[270px]'
       }`}>
-      {/* Header Logo & Collapse Toggle */}
+      {/* Header Logo */}
       <div className={`px-0 flex flex-col justify-center brand-logo border-b border-slate-100 dark:border-slate-800/50 ${isCollapsed ? 'items-center py-3 w-full' : 'items-start px-4 py-4 h-[70px]'}`}>
         <AMLogo component={Link} href='/' img=''>
           {isCollapsed ? (
@@ -130,19 +130,6 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
           )}
         </AMLogo>
       </div>
-
-      {/* Expand Button khusus mode minimized */}
-      {isCollapsed && (
-        <div className="pt-3 pb-1 flex justify-center items-center w-full">
-          <button
-            onClick={toggleSidebar}
-            title="Expand Sidebar"
-            className="w-10 h-10 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-500 flex items-center justify-center transition shadow-xs mx-auto shrink-0"
-          >
-            <Icon icon="solar:play-bold" width={14} className="ml-0.5" />
-          </button>
-        </div>
-      )}
 
       {/* Sidebar items */}
       <SimpleBar className={isCollapsed ? 'h-[calc(100vh-140px)] py-1' : 'h-[calc(100vh-70px)] py-3'}>
