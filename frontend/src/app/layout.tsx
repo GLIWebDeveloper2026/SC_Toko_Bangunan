@@ -3,6 +3,14 @@ import type { Metadata } from 'next';
 import './css/globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import Providers from './providers';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: "Sumber Rejeki — Sistem Toko Bangunan",
@@ -14,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body className="font-sans antialiased">
+    <html lang="id" data-scroll-behavior="smooth" className={plusJakartaSans.variable} suppressHydrationWarning>
+      <body className={`${plusJakartaSans.className} font-sans antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Providers>{children}</Providers>
         </ThemeProvider>

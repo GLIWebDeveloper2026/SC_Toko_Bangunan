@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Icon } from '@iconify/react';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function PengaturanPage() {
   const [tokoInfo, setTokoInfo] = useState({
@@ -29,6 +30,7 @@ export default function PengaturanPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
+      <BreadcrumbComp title="Pengaturan Toko & Kasir" image="/images/icon/setting.png" items={[{ to: '/', title: 'Home' }, { title: 'Pengaturan' }]} />
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Pengaturan Toko & Kasir</h1>
         <p className="text-sm text-slate-500">Konfigurasi identitas toko bangunan, alamat, dan format cetak struk POS</p>

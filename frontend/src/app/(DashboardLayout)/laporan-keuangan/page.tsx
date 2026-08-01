@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
-import { mockService } from '@/lib/mockService';
+import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { toast } from 'sonner';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function LaporanKeuanganPage() {
   const [aiSummary, setAiSummary] = useState('');
@@ -13,7 +14,10 @@ export default function LaporanKeuanganPage() {
 
   const { data: transaksiList = [], isLoading } = useQuery({
     queryKey: ['transaksi'],
-    queryFn: async () => mockService.getTransaksi(),
+    queryFn: async () => {
+      const res = await api.get('/orders');
+      return res.data?.data || res.data || [];
+    },
   });
 
   const totalOmset = transaksiList.reduce((acc: number, item: any) => acc + (item.total || 0), 0);
@@ -49,6 +53,7 @@ export default function LaporanKeuanganPage() {
 
   return (
     <div className="space-y-6">
+      <BreadcrumbComp title="Laporan Keuangan Toko" image="/images/icon/laporan.png" items={[{ to: '/', title: 'Home' }, { title: 'Laporan Keuangan' }]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Laporan Keuangan Toko</h1>

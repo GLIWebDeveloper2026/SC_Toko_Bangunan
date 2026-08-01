@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { IconUserPlus, IconShieldCheck, IconUserCheck, IconKey } from '@tabler/icons-react';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function PenggunaPage() {
   const [users, setUsers] = useState([
@@ -15,6 +16,7 @@ export default function PenggunaPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
+      <BreadcrumbComp title="Manajemen Pengguna & Akses" image="/images/icon/user.png" items={[{ to: '/', title: 'Home' }, { title: 'Pengguna' }]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Manajemen Pengguna & Hak Akses</h1>

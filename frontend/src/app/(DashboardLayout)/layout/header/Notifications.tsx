@@ -14,15 +14,15 @@ import {
 
 const Notifications = () => {
   return (
-    <div className='relative group/menu px-15'>
+    <div className='relative shrink-0'>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <div className='relative'>
-            <span className='relative after:absolute after:w-10 after:h-10 after:rounded-full hover:text-primary after:-top-1/2 hover:after:bg-lightprimary rounded-full flex justify-center items-center cursor-pointer group-hover/menu:after:bg-lightprimary group-hover/menu:text-primary'>
-              <Icon icon='tabler:bell-ringing' height={20} />
-            </span>
-            <span className='rounded-full absolute -end-[6px] -top-[5px] text-[10px] h-2 w-2 bg-primary flex justify-center items-center'></span>
-          </div>
+          <button
+            type='button'
+            className='relative size-10 rounded-2xl flex items-center justify-center text-slate-500 hover:text-sky-500 hover:bg-sky-500/10 dark:hover:bg-sky-400/20 hover:scale-105 transition-all duration-200 active:scale-95 outline-none'>
+            <Icon icon='tabler:bell-ringing' height={20} />
+            <span className='rounded-full absolute top-2 right-2 text-[10px] h-2 w-2 bg-sky-500 ring-2 ring-white dark:ring-slate-900'></span>
+          </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent

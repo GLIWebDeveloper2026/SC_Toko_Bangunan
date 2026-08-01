@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { mockService } from '@/lib/mockService';
 import { Pelanggan } from '@/types';
 import { formatRupiah } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { IconPlus, IconSearch, IconEdit, IconX, IconUser, IconReceipt, IconEye } from '@tabler/icons-react';
+import { IconPlus, IconSearch, IconEdit, IconX, IconUser, IconReceipt, IconEye, IconTrash } from '@tabler/icons-react';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function PelangganPage() {
   const queryClient = useQueryClient();
@@ -29,7 +29,14 @@ export default function PelangganPage() {
 
   const { data: pelangganListRaw = [], isLoading } = useQuery({
     queryKey: ['pelanggan'],
-    queryFn: async () => mockService.getPelanggan(),
+    queryFn: async () => {
+      try {
+        const res = await api.get('/customers');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return await mockService.getPelanggan();
+      }
+    },
   });
 
   const pelangganList = (pelangganListRaw || []).filter((p: any) =>
@@ -50,9 +57,9 @@ export default function PelangganPage() {
   const saveMutation = useMutation({
     mutationFn: async (payload: any) => {
       if (editingPelanggan) {
-        return await api.put(`/api/pelanggan/${editingPelanggan.id}`, payload);
+        return await api.put(`/customers/${editingPelanggan.id}`, payload);
       }
-      return await api.post('/api/pelanggan', payload);
+      return await api.post('/customers', payload);
     },
     onSuccess: () => {
       toast.success(editingPelanggan ? 'Pelanggan diperbarui' : 'Pelanggan berhasil ditambahkan');
@@ -62,6 +69,19 @@ export default function PelangganPage() {
     },
     onError: (err: any) => {
       toast.error(err.message || 'Gagal menyimpan pelanggan');
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await api.delete(`/customers/${id}`);
+    },
+    onSuccess: () => {
+      toast.success('Pelanggan berhasil dihapus');
+      queryClient.invalidateQueries({ queryKey: ['pelanggan'] });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Gagal menghapus pelanggan');
     },
   });
 
@@ -105,6 +125,7 @@ export default function PelangganPage() {
 
   return (
     <div className="space-y-6">
+      <BreadcrumbComp title="Manajemen Pelanggan" image="/images/icon/user.png" items={[{ to: '/', title: 'Home' }, { title: 'Pelanggan' }]} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -225,8 +246,20 @@ export default function PelangganPage() {
                           <button
                             onClick={() => handleEditClick(cust)}
                             className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
+                            title="Edit Pelanggan"
                           >
                             <IconEdit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`Yakin ingin menghapus pelanggan ${cust.nama}?`)) {
+                                deleteMutation.mutate(cust.id);
+                              }
+                            }}
+                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                            title="Hapus Pelanggan"
+                          >
+                            <IconTrash className="w-4 h-4" />
                           </button>
                         </div>
                       </td>

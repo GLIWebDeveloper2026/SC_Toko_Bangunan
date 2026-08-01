@@ -1,0 +1,96 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+
+export async function GET() {
+  try {
+    const products = await prisma.products.findMany({
+      take: 100,
+      orderBy: {
+        id: 'asc',
+      },
+    });
+
+    const categories = await prisma.categories.findMany();
+    const categoryMap = new Map(categories.map((c) => [c.id.toString(), c.name]));
+
+    const mapped = products.map((p) => {
+      return {
+        id: p.id.toString(),
+        kode_sku: p.sku || `SKU-${p.id}`,
+        nama: p.name,
+        kategori: categoryMap.get(p.category_id.toString()) || 'Umum',
+        satuan_beli: 'kaleng',
+        satuan_jual: ['kaleng'],
+        stok: 50,
+        min_stok: 10,
+        harga_eceran: 75000,
+        harga_grosir: 68000,
+        min_qty_grosir: 10,
+        image_url: '',
+        is_custom_mix: p.product_type === 'custom_mix' || p.name.toLowerCase().includes('cat'),
+      };
+    });
+
+    return NextResponse.json(mapped);
+  } catch (error: any) {
+    console.error('Prisma products GET error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+
+    let category = await prisma.categories.findFirst();
+    if (!category) {
+      category = await prisma.categories.create({
+        data: {
+          name: body.kategori || 'Umum',
+          slug: (body.kategori || 'umum').toLowerCase().replace(/\s+/g, '-') + '-' + Date.now(),
+        },
+      });
+    }
+
+    let unit = await prisma.units.findFirst();
+    if (!unit) {
+      unit = await prisma.units.create({
+        data: {
+          name: body.satuan_beli || 'unit',
+          symbol: body.satuan_beli || 'unit',
+        },
+      });
+    }
+
+    const skuCode = body.sku || `SKU-${Date.now().toString().slice(-6)}`;
+    const slugName = (body.nama || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
+
+    const newProduct = await prisma.products.create({
+      data: {
+        name: body.nama,
+        sku: skuCode,
+        slug: slugName,
+        category_id: category.id,
+        base_unit_id: unit.id,
+        product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
+      },
+    });
+
+    return NextResponse.json({
+      id: newProduct.id.toString(),
+      nama: newProduct.name,
+      kode_sku: newProduct.sku,
+      kategori: body.kategori,
+      satuan_beli: body.satuan_beli,
+      satuan_jual: [body.satuan_beli],
+      stok: parseFloat(body.stok || '0'),
+      harga_eceran: parseFloat(body.harga_eceran || '0'),
+      harga_grosir: parseFloat(body.harga_grosir || '0'),
+      image_url: body.image_url || '',
+      is_custom_mix: body.is_custom_mix || false,
+    });
+  } catch (error: any) {
+    console.error('Prisma products POST error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}

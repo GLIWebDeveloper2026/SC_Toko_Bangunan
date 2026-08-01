@@ -65,7 +65,7 @@ const renderSidebarItems = (
     const itemClassNames = isCollapsed
       ? `minimized-sidebar-item mt-1 transition-colors duration-200 ${
           isSelected
-            ? 'is-selected is-active !bg-transparent !text-sky-500 font-bold drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]'
+            ? 'is-selected is-active !bg-transparent !text-sky-500 font-bold'
             : '!bg-transparent !text-slate-400 dark:!text-slate-500 hover:!text-sky-500 transition-colors'
         }`
       : isSubItem

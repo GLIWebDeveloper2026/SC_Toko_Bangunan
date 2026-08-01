@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { mockService } from '@/lib/mockService';
 import { usePOSStore } from '@/stores/pos.store';
 import { Produk, Pelanggan } from '@/types';
 import { formatRupiah, formatNumber } from '@/lib/utils';
@@ -19,7 +18,9 @@ import {
   IconReceipt,
   IconX,
   IconPrinter,
+  IconBox,
 } from '@tabler/icons-react';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function POSPage() {
   const queryClient = useQueryClient();
@@ -125,10 +126,17 @@ export default function POSPage() {
     setRabInput('');
   };
 
-  // Fetch Products via mockService
+  // Fetch Products via API / PostgreSQL
   const { data: produkListRaw = [], isLoading: isLoadingProduk } = useQuery({
     queryKey: ['produk', searchTerm],
-    queryFn: async () => mockService.getProduk(),
+    queryFn: async () => {
+      try {
+        const res = await api.get('/products');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return await mockService.getProduk();
+      }
+    },
   });
 
   const produkList = produkListRaw.filter((p: any) => {
@@ -136,21 +144,25 @@ export default function POSPage() {
       return aiMatchedIds.includes(p.id);
     }
     return (
+      !searchTerm ||
       p.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.kode_sku.toLowerCase().includes(searchTerm.toLowerCase())
+      p.kode_sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.kategori.toLowerCase().includes(searchTerm.toLowerCase())
     );
   });
 
-  // Fetch Customers via mockService
-  const { data: pelangganListRaw = [] } = useQuery({
-    queryKey: ['pelanggan', customerSearch],
-    queryFn: async () => mockService.getPelanggan(),
+  // Fetch Customers via API / PostgreSQL
+  const { data: pelangganList = [] } = useQuery({
+    queryKey: ['pelanggan'],
+    queryFn: async () => {
+      try {
+        const res = await api.get('/customers');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return await mockService.getPelanggan();
+      }
+    },
   });
-
-  const pelangganList = pelangganListRaw.filter((p: any) =>
-    p.nama.toLowerCase().includes(customerSearch.toLowerCase()) ||
-    p.telepon.includes(customerSearch)
-  );
 
   // Fetch Paint Recipes
   const { data: resepList = [] } = useQuery({
@@ -181,7 +193,8 @@ export default function POSPage() {
   // Checkout Mutation
   const checkoutMutation = useMutation({
     mutationFn: async (payload: any) => {
-      return mockService.createTransaksi(payload);
+      const res = await api.post('/orders', payload);
+      return res.data;
     },
     onSuccess: (data: any) => {
       toast.success(`Transaksi ${data.kode_transaksi || 'TRX-SUCCESS'} berhasil dibuat!`);
@@ -270,7 +283,9 @@ export default function POSPage() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[calc(100vh-140px)] pb-6">
+    <div className="space-y-4 pb-6">
+      <BreadcrumbComp title="Kasir & Transaksi POS" image="/images/icon/shop.png" items={[{ to: '/', title: 'Home' }, { title: 'POS Kasir' }]} />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[calc(100vh-140px)]">
       {/* LEFT COLUMN: Product Catalog (8 cols) */}
       <div className="lg:col-span-8 flex flex-col space-y-4">
         {/* Search Bar & AI Actions */}
@@ -350,18 +365,27 @@ export default function POSPage() {
                     key={prod.id}
                     onClick={() => !isOutOfStock && handleSelectProduct(prod)}
                     disabled={isOutOfStock}
-                    className={`text-left p-3.5 rounded-xl border transition flex flex-col justify-between ${isOutOfStock
+                    className={`text-left p-3 rounded-2xl border transition flex flex-col justify-between ${isOutOfStock
                         ? 'opacity-50 border-gray-200 bg-gray-50 cursor-not-allowed'
                         : 'border-gray-200 dark:border-gray-700 hover:border-blue-500 hover:shadow-md bg-white dark:bg-gray-800'
                       }`}
                   >
                     <div>
+                      {/* Product Image Thumbnail */}
+                      <div className="w-full h-28 mb-2 rounded-xl bg-slate-50 dark:bg-slate-700/50 border overflow-hidden flex items-center justify-center relative p-2">
+                        {prod.image_url ? (
+                          <img src={prod.image_url} alt={prod.nama} className="w-full h-full object-contain drop-shadow-xs transition-transform duration-300 hover:scale-105" />
+                        ) : (
+                          <IconBox className="w-8 h-8 text-slate-300 dark:text-slate-500 stroke-1" />
+                        )}
+                      </div>
+
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-bold text-blue-600 uppercase bg-blue-50 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-bold text-blue-600 uppercase bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded">
                           {prod.kategori}
                         </span>
                         {prod.is_custom_mix && (
-                          <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                          <span className="text-[10px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-900/30 px-1.5 py-0.5 rounded flex items-center gap-0.5">
                             <IconPaint className="w-3 h-3" /> Mix
                           </span>
                         )}
@@ -809,6 +833,7 @@ export default function POSPage() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

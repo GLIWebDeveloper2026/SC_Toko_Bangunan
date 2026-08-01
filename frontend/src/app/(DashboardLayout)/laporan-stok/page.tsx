@@ -5,18 +5,23 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Icon } from '@iconify/react';
 import { useQuery } from '@tanstack/react-query';
-import { mockService } from '@/lib/mockService';
+import api from '@/lib/api';
+import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
 
 export default function LaporanStokPage() {
   const { data: produkList = [], isLoading } = useQuery({
     queryKey: ['produk'],
-    queryFn: async () => mockService.getProduk(),
+    queryFn: async () => {
+      const res = await api.get('/products');
+      return res.data?.data || res.data || [];
+    },
   });
 
   const lowStock = produkList.filter((p: any) => p.stok <= p.min_stok);
 
   return (
     <div className="space-y-6">
+      <BreadcrumbComp title="Laporan Stok Barang" image="/images/icon/laporanstok.png" items={[{ to: '/', title: 'Home' }, { title: 'Laporan Stok' }]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Laporan Stok Barang</h1>

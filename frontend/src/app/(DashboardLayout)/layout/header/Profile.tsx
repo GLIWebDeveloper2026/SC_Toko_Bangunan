@@ -16,18 +16,20 @@ import {
 
 const Profile = () => {
   return (
-    <div className='relative group/menu ps-15 shrink-0'>
+    <div className='relative shrink-0 ml-1'>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <span className='hover:text-primary hover:bg-lightprimary rounded-full flex justify-center items-center cursor-pointer group-hover/menu:bg-lightprimary group-hover/menu:text-primary'>
+          <button
+            type='button'
+            className='size-10 rounded-full flex items-center justify-center p-0.5 hover:ring-4 hover:ring-sky-500/20 hover:scale-105 transition-all duration-200 active:scale-95 outline-none cursor-pointer'>
             <Image
               src='/images/profile/user-1.jpg'
-              alt='logo'
-              height={35}
-              width={35}
-              className='rounded-full'
+              alt='Profile Avatar'
+              height={36}
+              width={36}
+              className='rounded-full object-cover'
             />
-          </span>
+          </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent

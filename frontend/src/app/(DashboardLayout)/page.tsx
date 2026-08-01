@@ -1,9 +1,9 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { Icon } from '@iconify/react';
 import { useQuery } from '@tanstack/react-query';
-import { mockService } from '@/lib/mockService';
+import api from '@/lib/api';
 import dynamic from 'next/dynamic';
 import { useState, useMemo } from 'react';
 
@@ -14,22 +14,50 @@ export default function DashboardPage() {
 
   const { data: produkList = [] } = useQuery({
     queryKey: ['produk'],
-    queryFn: mockService.getProduk,
+    queryFn: async () => {
+      try {
+        const res = await api.get('/products');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return [];
+      }
+    },
   });
 
   const { data: pelangganList = [] } = useQuery({
     queryKey: ['pelanggan'],
-    queryFn: mockService.getPelanggan,
+    queryFn: async () => {
+      try {
+        const res = await api.get('/customers');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return [];
+      }
+    },
   });
 
   const { data: transaksiList = [] } = useQuery({
     queryKey: ['transaksi'],
-    queryFn: mockService.getTransaksi,
+    queryFn: async () => {
+      try {
+        const res = await api.get('/orders');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return [];
+      }
+    },
   });
 
   const { data: pesananOnlineList = [] } = useQuery({
     queryKey: ['pesanan-online'],
-    queryFn: mockService.getPesananOnline,
+    queryFn: async () => {
+      try {
+        const res = await api.get('/orders');
+        return res.data?.data || res.data || [];
+      } catch (e) {
+        return [];
+      }
+    },
   });
 
   // Calculations
