@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { mockService } from '@/lib/mockService';
 import { Produk } from '@/types';
 import { formatRupiah, formatNumber } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/skeleton';
 import { IconPlus, IconSearch, IconEdit, IconTrash, IconX, IconBox, IconFilter } from '@tabler/icons-react';
 
 export default function ProdukPage() {
@@ -185,11 +187,17 @@ export default function ProdukPage() {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
               {isLoading ? (
-                <tr>
-                  <td colSpan={7} className="text-center py-8 text-gray-400">
-                    Memuat data...
-                  </td>
-                </tr>
+                [...Array(5)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="p-4"><Skeleton className="h-4 w-36 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-28 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-16 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                    <td className="p-4 text-center"><Skeleton className="h-6 w-14 mx-auto bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
+                  </tr>
+                ))
               ) : produkList.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="text-center py-8 text-gray-400">
