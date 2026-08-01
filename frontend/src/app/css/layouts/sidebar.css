@@ -120,12 +120,13 @@
   filter: drop-shadow(0 2px 8px rgba(2, 132, 199, 0.3));
 }
 
-/* Active / Selected Fix */
+/* Active / Selected Fix — Tanpa Background Biru Tebal */
 .minimized-sidebar-item.is-active[data-slot="sidebar-menu-button"],
 .minimized-sidebar-item.is-selected,
 .minimized-sidebar-item.is-selected [data-slot="sidebar-menu-button"],
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: rgba(14, 165, 233, 0.12) !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #0284C7 !important;
 }
 
@@ -134,13 +135,13 @@
 .minimized-sidebar-item.is-selected svg,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] svg {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
-  color: #FFFFFF !important;
-  border-radius: 12px !important;
-  padding: 6px;
-  width: 40px !important;
-  height: 40px !important;
-  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+  background: transparent !important;
+  color: #0284C7 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.45));
 }
 
 /* Icon */
