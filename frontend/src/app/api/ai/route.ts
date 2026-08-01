@@ -15,14 +15,14 @@ export async function POST(req: Request) {
       const catalog = products.map((p) => ({ id: p.id.toString(), nama: p.name, sku: p.sku }));
 
       if (apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        const response = await fetch('http://43.133.43.245:20128/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
+            model: 'gcli/grok-4.5-high',
             messages: [
               {
                 role: 'system',
@@ -65,14 +65,14 @@ Kembalikan JSON dengan format: { "matched_ids": ["1"], "explanation": "alasan si
       const catalog = products.map((p) => ({ id: p.id.toString(), nama: p.name, eceran: 0, satuan: 'unit' }));
 
       if (apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        const response = await fetch('http://43.133.43.245:20128/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
+            model: 'gcli/grok-4.5-high',
             messages: [
               {
                 role: 'system',
@@ -116,14 +116,14 @@ Kembalikan JSON format:
     // -------------------------------------------------------------
     if (action === 'generate_summary') {
       if (apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        const response = await fetch('http://43.133.43.245:20128/v1/chat/completions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
+            model: 'gcli/grok-4.5-high',
             messages: [
               {
                 role: 'system',
@@ -169,17 +169,17 @@ Produk kategori **Semen & Cat Custom Mix** menjadi kontributor margin tertinggi.
         // Panggil OpenAI DALL-E API (dall-e-2 / gpt-4o-mini)
         const promptText = `A crisp, ultra-HD studio commercial product photograph of building material: "${productName || 'hardware material'}". Clean white background, 4k detail, professional lighting.`;
 
-        const response = await fetch('https://api.openai.com/v1/images/generations', {
+        const response = await fetch('http://43.133.43.245:20128/v1/images/generations', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: 'dall-e-2',
+            model: 'dall-e-3',
             prompt: promptText,
             n: 1,
-            size: '512x512',
+            size: '1024x1024',
           }),
         });
 
