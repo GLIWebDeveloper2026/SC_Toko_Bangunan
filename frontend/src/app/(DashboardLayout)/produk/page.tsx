@@ -48,6 +48,9 @@ export default function ProdukPage() {
     reader.readAsDataURL(file);
   };
 
+  // Multi-Select State for Bulk Delete
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
   // Form State
   const [formData, setFormData] = useState({
     nama: '',
@@ -106,6 +109,34 @@ export default function ProdukPage() {
       toast.error(err.message || 'Gagal menghapus produk');
     },
   });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      return await api.delete('/products', { data: { ids } });
+    },
+    onSuccess: (_, ids) => {
+      toast.success(`${ids.length} produk berhasil dihapus sekaligus`);
+      setSelectedIds([]);
+      queryClient.invalidateQueries({ queryKey: ['produk'] });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Gagal menghapus produk terpilih');
+    },
+  });
+
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setSelectedIds(produkList.map((p: any) => p.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const resetForm = () => {
     setEditingProduk(null);
@@ -199,16 +230,32 @@ export default function ProdukPage() {
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">Manajemen Data Produk & Stok</h1>
           <p className="text-xs text-gray-500">Kelola katalog barang, konversi satuan, dan harga eceran/grosir</p>
         </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowModal(true);
-          }}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow"
-        >
-          <IconPlus className="w-4 h-4" />
-          Tambah Produk Baru
-        </button>
+        <div className="flex items-center gap-2">
+          {selectedIds.length > 0 && (
+            <button
+              onClick={() => {
+                if (confirm(`Yakin ingin menghapus ${selectedIds.length} produk terpilih sekaligus?`)) {
+                  bulkDeleteMutation.mutate(selectedIds);
+                }
+              }}
+              disabled={bulkDeleteMutation.isPending}
+              className="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow"
+            >
+              <IconTrash className="w-4 h-4" />
+              Hapus ({selectedIds.length}) Terpilih
+            </button>
+          )}
+          <button
+            onClick={() => {
+              resetForm();
+              setShowModal(true);
+            }}
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition shadow"
+          >
+            <IconPlus className="w-4 h-4" />
+            Tambah Produk Baru
+          </button>
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -230,11 +277,11 @@ export default function ProdukPage() {
           className="p-2 bg-gray-50 dark:bg-gray-700 rounded-xl text-xs border-none outline-none font-medium text-gray-700 dark:text-gray-200"
         >
           <option value="">Semua Kategori</option>
-          <option value="semen">Semen</option>
-          <option value="cat">Cat</option>
-          <option value="paku">Paku</option>
-          <option value="pasir">Pasir</option>
-          <option value="kabel">Kabel</option>
+          <option value="Cat Tembok">Cat Tembok</option>
+          <option value="Cat Kayu & Besi">Cat Kayu & Besi</option>
+          <option value="Thinner & Pelarut">Thinner & Pelarut</option>
+          <option value="Alat Cat">Alat Cat</option>
+          <option value="Bahan Baku">Bahan Baku</option>
         </select>
       </div>
 
@@ -244,6 +291,14 @@ export default function ProdukPage() {
           <table className="w-full text-left text-xs text-gray-600 dark:text-gray-300">
             <thead className="bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-200 uppercase text-[11px]">
               <tr>
+                <th className="p-4 w-10 text-center">
+                  <input
+                    type="checkbox"
+                    checked={produkList.length > 0 && selectedIds.length === produkList.length}
+                    onChange={handleSelectAll}
+                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
                 <th className="p-4">Foto</th>
                 <th className="p-4">Kode SKU</th>
                 <th className="p-4">Nama Produk</th>
@@ -259,6 +314,7 @@ export default function ProdukPage() {
               {isLoading ? (
                 [...Array(5)].map((_, i) => (
                   <tr key={i} className="animate-pulse">
+                    <td className="p-4"><Skeleton className="h-4 w-4 bg-slate-200 dark:bg-slate-700 rounded" /></td>
                     <td className="p-4"><Skeleton className="h-10 w-10 bg-slate-200 dark:bg-slate-700 rounded-xl" /></td>
                     <td className="p-4"><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
                     <td className="p-4"><Skeleton className="h-4 w-36 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
@@ -272,15 +328,24 @@ export default function ProdukPage() {
                 ))
               ) : produkList.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-8 text-gray-400">
+                  <td colSpan={10} className="text-center py-8 text-gray-400">
                     Belum ada produk. Klik 'Tambah Produk Baru' untuk menginput.
                   </td>
                 </tr>
               ) : (
                 produkList.map((prod: any) => {
                   const stokNum = parseFloat(prod.stok);
+                  const isSelected = selectedIds.includes(prod.id);
                   return (
-                    <tr key={prod.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
+                    <tr key={prod.id} className={`hover:bg-gray-50 dark:hover:bg-gray-700/30 ${isSelected ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''}`}>
+                      <td className="p-4 text-center">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleSelect(prod.id)}
+                          className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
                       <td className="p-4">
                         <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-700 border overflow-hidden flex items-center justify-center shrink-0">
                           {prod.image_url ? (
@@ -348,6 +413,47 @@ export default function ProdukPage() {
           </table>
         </div>
       </div>
+
+      {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 dark:bg-slate-800/95 text-white backdrop-blur-md px-6 py-3.5 rounded-2xl shadow-2xl z-40 flex items-center gap-6 border border-slate-700/80 animate-in fade-in slide-in-from-bottom-5">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">
+              {selectedIds.length}
+            </span>
+            <span>Produk Terpilih</span>
+          </div>
+
+          <div className="h-4 w-px bg-slate-700" />
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSelectedIds(produkList.map((p: any) => p.id))}
+              className="text-xs text-slate-300 hover:text-white font-medium hover:underline"
+            >
+              Pilih Semua ({produkList.length})
+            </button>
+            <button
+              onClick={() => setSelectedIds([])}
+              className="text-xs text-slate-400 hover:text-slate-200 font-medium hover:underline"
+            >
+              Batal Pilihan
+            </button>
+            <button
+              onClick={() => {
+                if (confirm(`Yakin ingin menghapus ${selectedIds.length} produk terpilih sekaligus?`)) {
+                  bulkDeleteMutation.mutate(selectedIds);
+                }
+              }}
+              disabled={bulkDeleteMutation.isPending}
+              className="ml-2 flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-md disabled:opacity-50"
+            >
+              <IconTrash className="w-4 h-4" />
+              {bulkDeleteMutation.isPending ? 'Menghapus...' : `Hapus ${selectedIds.length} Produk`}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Modal Add / Edit Produk */}
       {showModal && (

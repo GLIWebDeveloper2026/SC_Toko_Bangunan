@@ -98,3 +98,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const { ids } = await req.json();
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json({ error: 'Daftar ID produk tidak valid' }, { status: 400 });
+    }
+
+    const bigIntIds = ids.map((id: string) => BigInt(id));
+
+    await prisma.products.deleteMany({
+      where: {
+        id: {
+          in: bigIntIds,
+        },
+      },
+    });
+
+    return NextResponse.json({ success: true, message: `${ids.length} produk berhasil dihapus sekaligus` });
+  } catch (error: any) {
+    console.error('Prisma products bulk DELETE error:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
