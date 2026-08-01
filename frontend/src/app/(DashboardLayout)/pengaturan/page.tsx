@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { IconStore, IconUserCheck, IconPrinter, IconSave, IconDatabase } from '@tabler/icons-react';
+import { Icon } from '@iconify/react';
 
 export default function PengaturanPage() {
   const [tokoInfo, setTokoInfo] = useState({
@@ -39,7 +39,7 @@ export default function PengaturanPage() {
         <Card className="p-6 border-slate-100 shadow-xs space-y-4">
           <div className="flex items-center gap-3 border-b pb-3">
             <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
-              <IconStore className="w-5 h-5" />
+              <Icon icon="solar:shop-2-linear" width={22} height={22} />
             </div>
             <div>
               <h3 className="font-bold text-slate-800">Profil & Identitas Toko</h3>
@@ -99,7 +99,7 @@ export default function PengaturanPage() {
         <Card className="p-6 border-slate-100 shadow-xs space-y-4">
           <div className="flex items-center gap-3 border-b pb-3">
             <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
-              <IconPrinter className="w-5 h-5" />
+              <Icon icon="solar:printer-linear" width={22} height={22} />
             </div>
             <div>
               <h3 className="font-bold text-slate-800">Cetak Struk POS Kasir</h3>
@@ -148,7 +148,7 @@ export default function PengaturanPage() {
         {/* Tombol Simpan */}
         <div className="flex justify-end">
           <Button type="submit" className="bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-xl shadow-md shadow-sky-500/20">
-            <IconSave className="mr-2 w-4 h-4" /> Simpan Perubahan Pengaturan
+            <Icon icon="solar:diskette-bold" width={18} height={18} className="mr-2" /> Simpan Perubahan Pengaturan
           </Button>
         </div>
       </form>
