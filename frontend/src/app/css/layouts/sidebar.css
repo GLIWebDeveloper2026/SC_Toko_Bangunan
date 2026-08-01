@@ -111,10 +111,24 @@
   box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .1);
 }
 
-/* Remove default styles */
-.minimized-sidebar-item [data-slot="sidebar-menu-button"]::before,
-.minimized-sidebar-item [data-slot="sidebar-menu-button"]::after {
-  display: none !important;
+/* Force reset all inner elements of collapsed menu items */
+.w-12 a,
+.w-12 button,
+.w-12 div,
+.w-12 span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.w-12 svg {
+  margin: 0 auto !important;
+  flex-shrink: 0 !important;
 }
 
 /* ============================================
