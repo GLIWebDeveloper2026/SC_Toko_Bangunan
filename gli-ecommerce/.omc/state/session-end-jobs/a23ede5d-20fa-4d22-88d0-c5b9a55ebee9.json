@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "jobId": "891de704-ec07-47d8-8b95-57c0f3a3c5d4",
+  "sessionId": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+  "scopeKey": "ecff919bb333f9d2dff79d383bdafbdec84cfaf29f66c3fee915fe9c1107eb05",
+  "revision": 41,
+  "createdAt": "2026-08-01T04:15:06.642Z",
+  "updatedAt": "2026-08-01T04:15:07.251Z",
+  "producerGraceExpiresAt": "2026-08-01T04:15:36.643Z",
+  "bestEffortDeadlineAt": "2026-08-01T04:16:27.643Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "a8dbbfc7fbaf2f1657af7c931ae823526e5d1db11c2e66ace7c2340c845457e5",
+      "payloadDigest": "a8dbbfc7fbaf2f1657af7c931ae823526e5d1db11c2e66ace7c2340c845457e5",
+      "sealedAt": "2026-08-01T04:15:06.686Z",
+      "sealedBy": "foreground"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-08-01T04:15:06.642Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "febf6dba2f2536433960a07f7cedce72e946b43ced0896570df80f017b8914d2",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        },
+        "foregroundResult": {
+          "removedTransientFiles": 0,
+          "completedAt": "2026-08-01T04:15:06.686Z"
+        }
+      },
+      "budgetMs": 9000,
+      "completedAt": "2026-08-01T04:15:06.686Z",
+      "lastOutcomeCode": "completed"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "1719cd1ef5b51e0269b78c4cb8c9308c9c1f7b82fd1c067fc034c060f23863f5",
+      "payload": {},
+      "budgetMs": 9000,
+      "completedAt": "2026-08-01T04:15:06.642Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "cee6ac31df545408e1e822247ac249b3f8182a98a5fe8e448ae3b251e55bdee1",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-08-01T04:15:06.705Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "ebdcab0e-1fa0-40b1-8543-b46f70153816",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:06.801Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "1f1370c4ac056606059d517e2f106b602d8cbcb04587b3fcc5f3b9f89e649cd0",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-08-01T04:15:06.805Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "46fcf3a1-e1a9-4ee8-829e-9a846cf10963",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:06.903Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "0b3a8b47c28b26d56aca004d4f572b96c118f16819c0d35162418816f9a5420a",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-08-01T04:15:06.908Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "162d9958-efeb-4e2b-a5c1-955be15ee59e",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:07.021Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "d068ede2655bf89e0c0950e087d0603d7dcf45538e94f20a654d08c6f4841895",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-08-01T04:15:07.025Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "7b62027e-808e-4fd7-86bb-e14df7b6b7a1",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:07.096Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "89c0438ff63097ce04beb60efb87292ff68a7af350a0ee331f3de9dbf42d62fc",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-08-01T04:15:07.100Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "a57d3d2d-1640-457f-8580-6ace70f96696",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:07.169Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "31fe8f6e1cf204e27006de511df257326fdd98655122ca437013e8779ffc735b",
+      "payload": {
+        "transcriptPath": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+        "cwd": "/forge/Projects/gli/frontend/e-commerce",
+        "reason": "prompt_input_exit",
+        "input": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "transcript_path": "/home/nabiil/.claude/projects/-forge-Projects-gli-frontend-e-commerce/a23ede5d-20fa-4d22-88d0-c5b9a55ebee9.jsonl",
+          "cwd": "/forge/Projects/gli/frontend/e-commerce",
+          "hook_event_name": "SessionEnd",
+          "reason": "prompt_input_exit"
+        },
+        "metrics": {
+          "session_id": "a23ede5d-20fa-4d22-88d0-c5b9a55ebee9",
+          "ended_at": "2026-08-01T04:15:06.640Z",
+          "reason": "prompt_input_exit",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        },
+        "initialTeamNames": [],
+        "openClawEnabled": false,
+        "openClawRouting": {
+          "tmux": "/tmp/tmux-1000/default,156759,0",
+          "tmuxPane": "%0"
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-08-01T04:15:07.173Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "68f83b0f-d283-403f-a048-31d92d5dd9a0",
+        "phase": "terminal",
+        "deadlineAt": "2026-08-01T04:15:16.693Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-08-01T04:15:07.243Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "completion": {
+    "completedAt": "2026-08-01T04:15:07.247Z",
+    "terminalDigest": "b880956541979773caa6f14c8d2dbc431aad8aa0dbf5537fa5215f27c3249278",
+    "terminalRevision": 40
+  }
+}

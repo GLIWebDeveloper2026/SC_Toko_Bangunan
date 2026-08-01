@@ -61,6 +61,9 @@ Kembalikan JSON dengan format: { "matched_ids": ["1"], "explanation": "alasan si
     // FEATURE 2: AI RAB ESTIMATOR (Kalkulator Borongan Material Kasir)
     // -------------------------------------------------------------
     if (action === 'estimate_rab') {
+      const products = await prisma.products.findMany({ take: 50 });
+      const catalog = products.map((p) => ({ id: p.id.toString(), nama: p.name, eceran: 0, satuan: 'unit' }));
+
       if (apiKey) {
         const response = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
@@ -74,7 +77,7 @@ Kembalikan JSON dengan format: { "matched_ids": ["1"], "explanation": "alasan si
               {
                 role: 'system',
                 content: `Anda adalah AI Estimator Konstruksi Bangunan profesional. Hitung kebutuhan barang material berdasarkan deskripsi proyek kasir.
-Katalog Produk: ${JSON.stringify(produkData.map((p) => ({ id: p.id, nama: p.nama, eceran: p.harga_eceran, satuan: p.satuan_jual })))}
+Katalog Produk: ${JSON.stringify(catalog)}
 Kembalikan JSON format:
 {
   "proyek": "Nama Proyek",

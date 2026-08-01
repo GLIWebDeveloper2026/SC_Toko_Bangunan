@@ -114,9 +114,10 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
       width={isCollapsed ? '80px' : '270px'}
       showTrigger={false}
       mode={sidebarMode}
-      className={`fixed left-0 top-0 border-r border-slate-100 dark:border-slate-800/80 shadow-xs bg-background z-10 h-screen transition-all duration-300 ${
+      className={`border-r border-slate-100 dark:border-slate-800/80 shadow-xs bg-white dark:bg-slate-900 z-10 h-screen sticky top-0 transition-all duration-300 ${
         isCollapsed ? 'w-[80px]' : 'w-[270px]'
       }`}>
+
       {/* Header Logo */}
       <div className={`px-0 flex flex-col justify-center brand-logo border-b border-slate-100 dark:border-slate-800/50 ${isCollapsed ? 'items-center py-3 w-full' : 'items-start px-4 py-4 h-[70px]'}`}>
         <AMLogo component={Link} href='/' img=''>

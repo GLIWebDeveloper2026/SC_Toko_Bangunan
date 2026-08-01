@@ -174,7 +174,6 @@ export default function DashboardPage() {
       fontSize: '12px',
       fontWeight: 500,
       labels: { colors: '#64748B' },
-      markers: { size: 6, shape: 'circle' as const },
     },
   };
 
@@ -247,12 +246,46 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Title */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Dashboard</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Selamat datang di sistem Toko Bangunan Sumber Rejeki
-        </p>
+      {/* Page Title & Quick Actions Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Dashboard</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Selamat datang di sistem Toko Bangunan Sumber Rejeki
+          </p>
+        </div>
+
+        {/* Quick Actions Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+          <Link
+            href="/pos"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"
+          >
+            <Icon icon="solar:cart-large-2-linear" width={16} />
+            Kasir POS
+          </Link>
+          <Link
+            href="/pesanan-online"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"
+          >
+            <Icon icon="solar:bag-3-linear" width={16} />
+            Pesanan Online
+          </Link>
+          <Link
+            href="/produk"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition whitespace-nowrap"
+          >
+            <Icon icon="solar:box-minimalistic-linear" width={16} />
+            Kelola Stok
+          </Link>
+          <Link
+            href="/laporan-keuangan"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition whitespace-nowrap"
+          >
+            <Icon icon="solar:document-text-linear" width={16} />
+            Laporan
+          </Link>
+        </div>
       </div>
 
       {/* 4 Stat Cards */}
@@ -459,17 +492,21 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {stokMenipisList.map((p: any) => (
-              <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
-                <div>
-                  <p className="font-semibold text-slate-700 dark:text-slate-200">{p.nama}</p>
-                  <p className="text-[11px] text-slate-400 uppercase">{p.kategori}</p>
+            {stokMenipisList.length === 0 ? (
+              <p className="text-xs text-slate-400 py-6 text-center">Semua stok barang dalam kondisi aman ✨</p>
+            ) : (
+              stokMenipisList.slice(0, 4).map((p: any) => (
+                <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+                  <div>
+                    <p className="font-semibold text-slate-700 dark:text-slate-200">{p.nama}</p>
+                    <p className="text-[11px] text-slate-400 uppercase">{p.kategori}</p>
+                  </div>
+                  <span className="font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-md shrink-0">
+                    Sisa {p.stok} {p.satuan_beli || p.satuan_jual?.[0] || ''}
+                  </span>
                 </div>
-                <span className="font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-md shrink-0">
-                  Sisa {p.stok} {p.satuan_beli || p.satuan_jual?.[0] || ''}
-                </span>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
@@ -488,27 +525,31 @@ export default function DashboardPage() {
           </div>
 
           <div className="space-y-3">
-            {transaksiList.slice(0, 3).map((t: any) => (
-              <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
-                <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${t.status === 'lunas' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40' : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40'}`}>
-                    <Icon icon={t.status === 'lunas' ? 'solar:check-circle-linear' : 'solar:clock-circle-linear'} width={16} />
+            {transaksiList.length === 0 ? (
+              <p className="text-xs text-slate-400 py-6 text-center">Belum ada aktivitas transaksi hari ini</p>
+            ) : (
+              transaksiList.slice(0, 4).map((t: any) => (
+                <div key={t.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${t.status === 'lunas' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40' : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40'}`}>
+                      <Icon icon={t.status === 'lunas' ? 'solar:check-circle-linear' : 'solar:clock-circle-linear'} width={16} />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-700 dark:text-slate-200">{t.nomor || t.kode_transaksi}</p>
+                      <p className="text-[11px] text-slate-400">{t.pelanggan_nama || 'Umum'}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-slate-700 dark:text-slate-200">{t.nomor}</p>
-                    <p className="text-[11px] text-slate-400">{t.pelanggan_nama}</p>
+                  <div className="text-right">
+                    <span className="font-extrabold text-blue-600">
+                      Rp {(t.total || 0).toLocaleString('id-ID')}
+                    </span>
+                    <p className={`text-[10px] font-semibold mt-0.5 ${t.status === 'lunas' ? 'text-emerald-500' : 'text-amber-500'}`}>
+                      {t.status === 'lunas' ? '✓ Lunas' : '⏳ Kredit'}
+                    </p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-extrabold text-blue-600">
-                    Rp {t.total.toLocaleString('id-ID')}
-                  </span>
-                  <p className={`text-[10px] font-semibold mt-0.5 ${t.status === 'lunas' ? 'text-emerald-500' : 'text-amber-500'}`}>
-                    {t.status === 'lunas' ? '✓ Lunas' : '⏳ Kredit'}
-                  </p>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>

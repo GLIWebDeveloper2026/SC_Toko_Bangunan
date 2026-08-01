@@ -10,11 +10,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { IconPlus, IconSearch, IconEdit, IconTrash, IconX, IconBox, IconFilter, IconSparkles, IconTag, IconShoppingBag } from '@tabler/icons-react';
 
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function ProdukPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [kategoriFilter, setKategoriFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [editingProduk, setEditingProduk] = useState<Produk | null>(null);
 
@@ -78,6 +80,13 @@ export default function ProdukPage() {
     const matchesKategori = !kategoriFilter || p.kategori.toLowerCase() === kategoriFilter.toLowerCase();
     return matchesSearch && matchesKategori;
   });
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(produkList.length / ITEMS_PER_PAGE);
+  const paginatedProdukList = produkList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (payload: any) => {
@@ -271,18 +280,29 @@ export default function ProdukPage() {
           />
         </div>
 
-        <select
-          value={kategoriFilter}
-          onChange={(e) => setKategoriFilter(e.target.value)}
-          className="p-2 bg-gray-50 dark:bg-gray-700 rounded-xl text-xs border-none outline-none font-medium text-gray-700 dark:text-gray-200"
-        >
-          <option value="">Semua Kategori</option>
-          <option value="Cat Tembok">Cat Tembok</option>
-          <option value="Cat Kayu & Besi">Cat Kayu & Besi</option>
-          <option value="Thinner & Pelarut">Thinner & Pelarut</option>
-          <option value="Alat Cat">Alat Cat</option>
-          <option value="Bahan Baku">Bahan Baku</option>
-        </select>
+        <div className="relative shrink-0">
+          <IconFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          <select
+            value={kategoriFilter}
+            onChange={(e) => {
+              setKategoriFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="appearance-none pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer shadow-xs transition"
+          >
+            <option value="">Semua Kategori</option>
+            <option value="Cat Tembok">Cat Tembok</option>
+            <option value="Cat Kayu & Besi">Cat Kayu & Besi</option>
+            <option value="Thinner & Pelarut">Thinner & Pelarut</option>
+            <option value="Alat Cat">Alat Cat</option>
+            <option value="Bahan Baku">Bahan Baku</option>
+          </select>
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
       </div>
 
       {/* Produk Table */}
@@ -333,7 +353,7 @@ export default function ProdukPage() {
                   </td>
                 </tr>
               ) : (
-                produkList.map((prod: any) => {
+                paginatedProdukList.map((prod: any) => {
                   const stokNum = parseFloat(prod.stok);
                   const isSelected = selectedIds.includes(prod.id);
                   return (
@@ -412,6 +432,13 @@ export default function ProdukPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={produkList.length}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </div>
 
       {/* Floating Bulk Action Bar */}

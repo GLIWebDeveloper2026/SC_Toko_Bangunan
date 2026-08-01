@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatRupiah, products } from '../data/products';
+
+const featured = products.slice(0, 6);
+---
+
+<BaseLayout title="Sumber Rejeki — Superstore Bahan Bangunan">
+  <!-- SECTION 1: HERO & ABOUT STORE (Tentang Toko) -->
+  <section class="section-illustrative hero-section" id="tentang">
+    <div class="section-container grid-2-col">
+      <div class="hero-text-side gsap-reveal">
+        <div class="badge-hero">
+          <span class="badge-dot"></span> SEJAK 2012 · SUPERSTORE BAHAN BANGUNAN
+        </div>
+        <h1>Mitra Terpercaya Pembangunan Rumah & Proyek Anda.</h1>
+        <p class="lede">
+          <strong>Sumber Rejeki</strong> adalah pusat grosir & eceran bahan bangunan terlengkap. Kami menyediakan material berkualitas tinggi dari pabrikan resmi dengan jaminan harga kompetitif dan pengiriman tepat waktu.
+        </p>
+
+        <div class="hero-actions">
+          <a href="/produk" class="btn-primary">Jelajahi Katalog Material →</a>
+          <a href="#kelebihan" class="btn-secondary">Mengapa Kami? ↓</a>
+        </div>
+
+        <div class="quick-stats-row">
+          <div class="q-stat">
+            <strong>12+</strong>
+            <span>Tahun Pengalaman</span>
+          </div>
+          <div class="q-stat">
+            <strong>1,500+</strong>
+            <span>Proyek Selesai</span>
+          </div>
+          <div class="q-stat">
+            <strong>100%</strong>
+            <span>Barang Original</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-illustration-side gsap-reveal-side">
+        <div class="illustrative-card-hero">
+          <div class="illust-badge">🏗️ SUPERSTORE MATERIAL</div>
+          <img src="/images/products/payment-complete.jpg" alt="Sumber Rejeki Store Illustration" class="illust-hero-img" />
+          <div class="floating-promo-pill">
+            <span class="pill-icon">🚚</span>
+            <div>
+              <strong>Kirim Jabodetabek</strong>
+              <small>Gratis Ongkir min. 1 Juta</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ADVANTAGES / KELEBIHAN TOKO -->
+  <section class="section-illustrative advantages-section" id="kelebihan">
+    <div class="section-container">
+      <div class="section-header-center gsap-scroll">
+        <p class="kicker">MENGAPA MILIH KAMI</p>
+        <h2>Kelebihan Belanja di Sumber Rejeki</h2>
+        <p class="lede-center">Komitmen kami untuk memberikan pengalaman pengadaan material terbaik bagi Anda.</p>
+      </div>
+
+      <div class="advantages-grid">
+        <div class="advantage-card gsap-adv-card">
+          <div class="adv-icon-box bg-blue">
+            <span>🚀</span>
+          </div>
+          <h3>Pengiriman Cepat & Tepat</h3>
+          <p>Armada truk & pikap milik sendiri siap mengantar material proyek langsung ke lokasi tepat waktu.</p>
+        </div>
+
+        <div class="advantage-card gsap-adv-card">
+          <div class="adv-icon-box bg-green">
+            <span>🛡️</span>
+          </div>
+          <h3>100% Standar SNI</h3>
+          <p>Seluruh material semen, besi, pipa, dan kabel kami disuplai dari produsen resmi bergaransi SNI.</p>
+        </div>
+
+        <div class="advantage-card gsap-adv-card">
+          <div class="adv-icon-box bg-yellow">
+            <span>🏷️</span>
+          </div>
+          <h3>Harga Grosir & Eceran</h3>
+          <p>Dapatkan penawaran harga spesial untuk kontraktor, proyek perumahan, hingga pemesanan rutin.</p>
+        </div>
+
+        <div class="advantage-card gsap-adv-card">
+          <div class="adv-icon-box bg-purple">
+            <span>💬</span>
+          </div>
+          <h3>Konsultasi Gratis</h3>
+          <p>Bingung menghitung estimasi kebutuhan semen atau bata? Tim teknis kami siap membantu hitung gratis.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: FEATURED PRODUCTS SHOWCASE -->
+  <section class="section-illustrative products-section" id="produk">
+    <div class="section-container">
+      <div class="section-header-between gsap-scroll">
+        <div>
+          <p class="kicker">KATALOG TERPOPULER</p>
+          <h2>Material Pilihan Proyek</h2>
+        </div>
+        <a href="/produk" class="view-all-link">Lihat Semua Katalog <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="product-grid catalog-grid-layout">
+        {featured.map((product) => (
+          <article class={`product-card tone-${product.tone} gsap-prod-card`}>
+            <a class="product-visual" href={`/produk/${product.id}`} aria-label={`Lihat ${product.name}`}>
+              <div class="visual-badge">
+                <span>{product.category}</span>
+                <span class="rating-badge">★ 4.9</span>
+              </div>
+              <div class="product-img-wrapper">
+                <img src={product.image || '/images/products/s1.jpg'} alt={product.name} class="product-real-img" />
+              </div>
+            </a>
+            <div class="product-copy">
+              <p class="product-category">{product.category}</p>
+              <h3><a href={`/produk/${product.id}`}>{product.name}</a></h3>
+              <p class="stock-badge">✓ {product.stockLabel}</p>
+              <div class="card-bottom">
+                <div class="price-container">
+                  <span class="price">{formatRupiah(product.price)}</span>
+                  <small>/{product.unit}</small>
+                </div>
+                <button class="add-cart" data-product={JSON.stringify(product)}>+ Tambah</button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: LOCATION & CALL TO ACTION -->
+  <section class="section-illustrative cta-section">
+    <div class="section-container">
+      <div class="cta-banner-box gsap-scroll">
+        <div class="cta-content">
+          <h2>Siap Memulai Proyek Anda Hari Ini?</h2>
+          <p>Kunjungi toko fisik kami atau pesan langsung melalui katalog online untuk respon cepat.</p>
+          <div class="cta-buttons">
+            <a href="/produk" class="btn-primary-light">Pesan Online Sekarang →</a>
+            <a href="https://wa.me/6281234567890" target="_blank" class="btn-whatsapp">Hubungi via WhatsApp 💬</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="keranjang" class="cart-dock" aria-live="polite">
+    <div class="cart-dock-info">
+      <span class="cart-icon">🛒</span>
+      <div>
+        <p class="kicker">KERANJANG BELANJA LOKAL</p>
+        <strong data-cart-summary>Belum ada produk dipilih.</strong>
+      </div>
+    </div>
+    <a href="/produk" class="cart-dock-action">Lanjut Ke Katalog →</a>
+  </section>
+</BaseLayout>
+
+
+
+
+

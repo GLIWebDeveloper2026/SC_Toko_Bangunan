@@ -8,9 +8,11 @@ import { formatRupiah, formatNumber } from '@/lib/utils';
 import { toast } from 'sonner';
 import { IconPlus, IconX, IconCheck, IconTrash, IconEye, IconRefresh } from '@tabler/icons-react';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function ReturPage() {
   const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showProsesModal, setShowProsesModal] = useState(false);
   const [selectedRetur, setSelectedRetur] = useState<Retur | null>(null);
@@ -40,6 +42,13 @@ export default function ReturPage() {
       return res.data?.data || res.data || [];
     },
   });
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(returList.length / ITEMS_PER_PAGE);
+  const paginatedReturList = returList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   // Fetch Products & Customers for dropdowns via API
   const { data: produkList = [] } = useQuery({
@@ -189,7 +198,7 @@ export default function ReturPage() {
                   </td>
                 </tr>
               ) : (
-                returList.map((ret: any) => (
+                paginatedReturList.map((ret: any) => (
                   <tr key={ret.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                     <td className="p-4 font-bold text-blue-600">{ret.nomor}</td>
                     <td className="p-4 font-medium text-gray-900 dark:text-white">
@@ -226,6 +235,13 @@ export default function ReturPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={returList.length}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </div>
 
       {/* Modal 1: Create Return */}
