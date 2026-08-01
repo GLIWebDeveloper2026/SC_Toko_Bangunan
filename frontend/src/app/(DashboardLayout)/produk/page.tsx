@@ -29,11 +29,11 @@ export default function ProdukPage() {
   });
 
   const { data: produkListRaw = [], isLoading } = useQuery({
-    queryKey: ['produk', search, kategoriFilter],
+    queryKey: ['produk'],
     queryFn: async () => mockService.getProduk(),
   });
 
-  const produkList = produkListRaw.filter((p: any) => {
+  const produkList = (produkListRaw || []).filter((p: any) => {
     const matchesSearch = !search || p.nama.toLowerCase().includes(search.toLowerCase());
     const matchesKategori = !kategoriFilter || p.kategori.toLowerCase() === kategoriFilter.toLowerCase();
     return matchesSearch && matchesKategori;

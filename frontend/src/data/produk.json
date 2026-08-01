@@ -1,101 +1,92 @@
 [
   {
     "id": "prd-001",
-    "kode": "SMN-TR-50",
+    "kode_sku": "SMN-TR-50",
     "barcode": "89910010001",
     "nama": "Semen Tiga Roda 50kg",
-    "kategori": "Semen & Material Utama",
-    "harga_retail": 68000,
+    "kategori": "Semen",
+    "harga_eceran": 68000,
     "harga_grosir": 64000,
+    "min_qty_grosir": 10,
     "stok": 18,
     "min_stok": 30,
-    "satuan_dasar": "sak",
-    "satuan_jual": [
-      { "nama": "sak", "conversion": 1, "harga": 68000 },
-      { "nama": "palet", "conversion": 40, "harga": 2560000 }
-    ]
+    "satuan_beli": "sak",
+    "satuan_jual": ["sak", "palet"],
+    "is_custom_mix": false
   },
   {
     "id": "prd-002",
-    "kode": "PKU-KY-5",
+    "kode_sku": "PKU-KY-5",
     "barcode": "89910010002",
     "nama": "Paku Kayu 5cm (2 inchi)",
-    "kategori": "Paku & Baut",
-    "harga_retail": 18000,
+    "kategori": "Paku",
+    "harga_eceran": 18000,
     "harga_grosir": 16000,
+    "min_qty_grosir": 5,
     "stok": 24.5,
     "min_stok": 50,
-    "satuan_dasar": "kg",
-    "satuan_jual": [
-      { "nama": "kg", "conversion": 1, "harga": 18000 },
-      { "nama": "dus", "conversion": 25, "harga": 425000 }
-    ]
+    "satuan_beli": "dus",
+    "satuan_jual": ["kg", "dus"],
+    "is_custom_mix": false
   },
   {
     "id": "prd-003",
-    "kode": "CAT-DLX-TSK",
+    "kode_sku": "CAT-DLX-TSK",
     "barcode": "89910010003",
     "nama": "Cat Dulux Oplosan Tosca 2.5 Ltr",
-    "kategori": "Cat & Oplosan",
-    "harga_retail": 145000,
+    "kategori": "Cat",
+    "harga_eceran": 145000,
     "harga_grosir": 138000,
+    "min_qty_grosir": 3,
     "stok": 12,
     "min_stok": 15,
-    "satuan_dasar": "kaleng",
-    "satuan_jual": [
-      { "nama": "kaleng", "conversion": 1, "harga": 145000 }
-    ],
-    "is_oplosan": true,
-    "formula": [
-      { "bahan_id": "prd-010", "nama": "Base Cat Putih 2.5L", "qty": 1 },
-      { "nama": "Pigmen Hijau", "qty": 0.05 },
-      { "nama": "Pigmen Biru", "qty": 0.02 }
-    ]
+    "satuan_beli": "kaleng",
+    "satuan_jual": ["kaleng"],
+    "is_custom_mix": true
   },
   {
     "id": "prd-004",
-    "kode": "PPA-PVC-12",
+    "kode_sku": "PPA-PVC-12",
     "barcode": "89910010004",
     "nama": "Pipa PVC Wavin 1/2 inchi AW",
     "kategori": "Pipa & Plambing",
-    "harga_retail": 32000,
+    "harga_eceran": 32000,
     "harga_grosir": 29500,
+    "min_qty_grosir": 10,
     "stok": 85,
     "min_stok": 40,
-    "satuan_dasar": "batang",
-    "satuan_jual": [
-      { "nama": "batang", "conversion": 1, "harga": 32000 }
-    ]
+    "satuan_beli": "batang",
+    "satuan_jual": ["batang"],
+    "is_custom_mix": false
   },
   {
     "id": "prd-005",
-    "kode": "SNG-GLB-180",
+    "kode_sku": "SNG-GLB-180",
     "barcode": "89910010005",
     "nama": "Seng Gelombang 180cm x 90cm",
     "kategori": "Atap & Seng",
-    "harga_retail": 54000,
+    "harga_eceran": 54000,
     "harga_grosir": 51000,
+    "min_qty_grosir": 10,
     "stok": 140,
     "min_stok": 30,
-    "satuan_dasar": "lembar",
-    "satuan_jual": [
-      { "nama": "lembar", "conversion": 1, "harga": 54000 },
-      { "nama": "kodi", "conversion": 20, "harga": 1020000 }
-    ]
+    "satuan_beli": "kodi",
+    "satuan_jual": ["lembar", "kodi"],
+    "is_custom_mix": false
   },
   {
     "id": "prd-006",
-    "kode": "BSI-BTN-10",
+    "kode_sku": "BSI-BTN-10",
     "barcode": "89910010006",
     "nama": "Besi Beton Polos 10mm SNI",
     "kategori": "Besi & Baja",
-    "harga_retail": 72000,
+    "harga_eceran": 72000,
     "harga_grosir": 68500,
+    "min_qty_grosir": 20,
     "stok": 220,
     "min_stok": 100,
-    "satuan_dasar": "batang",
-    "satuan_jual": [
-      { "nama": "batang", "conversion": 1, "harga": 72000 }
-    ]
+    "satuan_beli": "batang",
+    "satuan_jual": ["batang"],
+    "is_custom_mix": false
   }
 ]

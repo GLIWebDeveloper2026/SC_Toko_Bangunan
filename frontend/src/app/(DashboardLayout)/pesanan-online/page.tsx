@@ -15,11 +15,11 @@ export default function PesananOnlinePage() {
   const [showModal, setShowModal] = useState(false);
 
   const { data: pesananListRaw = [], isLoading } = useQuery({
-    queryKey: ['pesanan', statusFilter],
+    queryKey: ['pesanan'],
     queryFn: async () => mockService.getPesananOnline(),
   });
 
-  const pesananList = pesananListRaw.filter((p: any) =>
+  const pesananList = (pesananListRaw || []).filter((p: any) =>
     !statusFilter || p.status === statusFilter
   );
 

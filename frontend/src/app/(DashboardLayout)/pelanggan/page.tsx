@@ -26,11 +26,11 @@ export default function PelangganPage() {
   });
 
   const { data: pelangganListRaw = [], isLoading } = useQuery({
-    queryKey: ['pelanggan', search],
+    queryKey: ['pelanggan'],
     queryFn: async () => mockService.getPelanggan(),
   });
 
-  const pelangganList = pelangganListRaw.filter((p: any) =>
+  const pelangganList = (pelangganListRaw || []).filter((p: any) =>
     !search || p.nama.toLowerCase().includes(search.toLowerCase()) || p.telepon.includes(search)
   );
 
