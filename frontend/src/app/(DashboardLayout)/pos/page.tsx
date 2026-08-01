@@ -53,16 +53,93 @@ export default function POSPage() {
     getKembalian,
   } = usePOSStore();
 
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiExplanation, setAiExplanation] = useState('');
+  const [aiMatchedIds, setAiMatchedIds] = useState<string[]>([]);
+  const [showRabModal, setShowRabModal] = useState(false);
+  const [rabInput, setRabInput] = useState('');
+  const [rabResult, setRabResult] = useState<any>(null);
+
+  // AI Smart Search Handler
+  const handleAISmartSearch = async (queryText: string) => {
+    if (!queryText.trim()) {
+      setAiMatchedIds([]);
+      setAiExplanation('');
+      return;
+    }
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'smart_search', query: queryText }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAiMatchedIds(data.matched_ids || []);
+        setAiExplanation(data.explanation || '');
+      }
+    } catch (e) {
+      toast.error('Gagal memproses pencarian AI');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // AI RAB Estimator Handler
+  const handleGenerateRAB = async () => {
+    if (!rabInput.trim()) return;
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'estimate_rab', query: rabInput }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setRabResult(data);
+      }
+    } catch (e) {
+      toast.error('Gagal menghitung RAB AI');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleApplyRABToCart = () => {
+    if (!rabResult?.items) return;
+    let addedCount = 0;
+    rabResult.items.forEach((item: any) => {
+      const prod = produkListRaw.find((p: any) => p.id === item.produk_id);
+      if (prod) {
+        for (let i = 0; i < (item.qty || 1); i++) {
+          addToCart(prod);
+        }
+        addedCount++;
+      }
+    });
+    toast.success(`${addedCount} jenis material RAB otomatis masuk ke keranjang!`);
+    setShowRabModal(false);
+    setRabResult(null);
+    setRabInput('');
+  };
+
   // Fetch Products via mockService
   const { data: produkListRaw = [], isLoading: isLoadingProduk } = useQuery({
     queryKey: ['produk', searchTerm],
     queryFn: async () => mockService.getProduk(),
   });
 
-  const produkList = produkListRaw.filter((p: any) =>
-    p.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.kode_sku.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const produkList = produkListRaw.filter((p: any) => {
+    if (aiMatchedIds.length > 0) {
+      return aiMatchedIds.includes(p.id);
+    }
+    return (
+      p.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.kode_sku.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  });
 
   // Fetch Customers via mockService
   const { data: pelangganListRaw = [] } = useQuery({
@@ -196,18 +273,56 @@ export default function POSPage() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-120px)] overflow-hidden">
       {/* LEFT COLUMN: Product Catalog & Cart (8 cols) */}
       <div className="lg:col-span-7 flex flex-col h-full space-y-4">
-        {/* Search Bar */}
-        <div className="relative bg-white dark:bg-gray-800 p-3 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
-          <div className="relative">
-            <IconSearch className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Cari produk semen, paku, cat, kabel..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm border-none focus:ring-2 focus:ring-blue-500 outline-none"
-            />
+        {/* Search Bar & AI Actions */}
+        <div className="bg-white dark:bg-gray-800 p-3 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <IconSearch className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Cari kata awam pembeli (contoh: 'pipa leher angsa', 'semen cor')..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  if (aiMatchedIds.length > 0) setAiMatchedIds([]);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleAISmartSearch(searchTerm);
+                }}
+                className="w-full pl-10 pr-24 py-2.5 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm border-none focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+              <button
+                onClick={() => handleAISmartSearch(searchTerm)}
+                disabled={aiLoading}
+                className="absolute right-1.5 top-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm"
+              >
+                {aiLoading ? 'Thinking...' : '🤖 AI Search'}
+              </button>
+            </div>
+
+            <button
+              onClick={() => setShowRabModal(true)}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            >
+              🧮 AI RAB Proyek
+            </button>
           </div>
+
+          {aiExplanation && (
+            <div className="p-2 bg-blue-50 dark:bg-gray-700/60 rounded-xl border border-blue-100 dark:border-gray-600 flex items-center justify-between text-xs text-blue-900 dark:text-blue-200">
+              <span>💡 {aiExplanation}</span>
+              <button
+                onClick={() => {
+                  setAiMatchedIds([]);
+                  setAiExplanation('');
+                  setSearchTerm('');
+                }}
+                className="text-blue-600 dark:text-blue-400 font-bold hover:underline ml-2"
+              >
+                Reset Filter
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Product Catalog Grid (Scrollable) */}
@@ -603,6 +718,87 @@ export default function POSPage() {
               >
                 Tambahkan ke Keranjang
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: AI RAB Estimator Proyek */}
+      {showRabModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg p-6 rounded-2xl shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-bold flex items-center gap-2">
+                🧮 AI RAB Estimator Proyek Konstruksi
+              </h3>
+              <button onClick={() => setShowRabModal(false)}>
+                <IconX className="w-5 h-5 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
+                  Deskripsikan Rencana Pekerjaan Pembeli / Kontraktor:
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Contoh: Pembuatan tembok bata ringan 4x3 meter, plester halus, dan pengecatan ruangan..."
+                  value={rabInput}
+                  onChange={(e) => setRabInput(e.target.value)}
+                  className="w-full p-3 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <button
+                onClick={handleGenerateRAB}
+                disabled={aiLoading || !rabInput.trim()}
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {aiLoading ? '🤖 AI Sedang Menghitung Taksiran Material...' : '🚀 Hitung Rekomendasi Material'}
+              </button>
+
+              {rabResult && (
+                <div className="p-3 bg-emerald-50 dark:bg-gray-700/60 rounded-xl border border-emerald-100 space-y-2 max-h-60 overflow-y-auto">
+                  <h4 className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                    📋 {rabResult.proyek || 'Hasil Analisis RAB AI'}:
+                  </h4>
+                  <p className="text-[11px] text-emerald-800 dark:text-emerald-300">{rabResult.analisis}</p>
+
+                  <div className="space-y-1.5 pt-1 border-t border-emerald-200 dark:border-gray-600">
+                    <span className="text-[11px] font-bold block text-gray-700 dark:text-gray-200">Rekomendasi Paket Belanja:</span>
+                    {rabResult.items.map((item: any, idx: number) => {
+                      const prod = produkListRaw.find((p: any) => p.id === item.produk_id);
+                      return (
+                        <div key={idx} className="flex justify-between items-center text-xs bg-white dark:bg-gray-800 p-2 rounded-lg border">
+                          <div>
+                            <span className="font-bold block">{prod ? prod.nama : item.produk_id}</span>
+                            <span className="text-[10px] text-gray-400">{item.catatan}</span>
+                          </div>
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400">x{item.qty}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={() => setShowRabModal(false)}
+                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+              >
+                Tutup
+              </button>
+              {rabResult && (
+                <button
+                  onClick={handleApplyRABToCart}
+                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition"
+                >
+                  🛒 Masukkan Semua ke Keranjang
+                </button>
+              )}
             </div>
           </div>
         </div>

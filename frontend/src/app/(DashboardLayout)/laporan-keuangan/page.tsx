@@ -1,11 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { mockService } from '@/lib/mockService';
 import { formatRupiah } from '@/lib/utils';
+import { toast } from 'sonner';
 
 export default function LaporanKeuanganPage() {
+  const [aiSummary, setAiSummary] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+
   const { data: transaksiList = [], isLoading } = useQuery({
     queryKey: ['transaksi'],
     queryFn: async () => mockService.getTransaksi(),
@@ -19,6 +24,29 @@ export default function LaporanKeuanganPage() {
     .filter((t: any) => (t.status || t.status_pembayaran) === 'kredit')
     .reduce((acc: number, item: any) => acc + (item.sisa_bayar || item.total || 0), 0);
 
+  const handleGenerateAISummary = async () => {
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'generate_summary',
+          reportData: { totalOmset, totalLunas, totalPiutang, totalTransaksi: transaksiList.length },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAiSummary(data.summary);
+        toast.success('Ringkasan Eksekutif AI berhasil disintesis!');
+      }
+    } catch (err) {
+      toast.error('Gagal membuat ringkasan AI');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -26,7 +54,34 @@ export default function LaporanKeuanganPage() {
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Laporan Keuangan Toko</h1>
           <p className="text-sm text-slate-500">Ringkasan arus kas, omset penjualan, dan piutang pelanggan</p>
         </div>
+
+        <button
+          onClick={handleGenerateAISummary}
+          disabled={aiLoading}
+          className="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition flex items-center gap-2"
+        >
+          {aiLoading ? '🤖 Menganalisis Laporan Keuangan...' : '✨ Generate AI Executive Summary'}
+        </button>
       </div>
+
+      {aiSummary && (
+        <Card className="p-6 bg-slate-900 text-white rounded-2xl shadow-xl border-none space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-700 pb-3">
+            <h3 className="font-bold text-base text-blue-400 flex items-center gap-2">
+              🤖 Ringkasan Eksekutif & Insight Operasional AI (Owner Report)
+            </h3>
+            <button
+              onClick={() => setAiSummary('')}
+              className="text-xs text-slate-400 hover:text-white"
+            >
+              Tutup
+            </button>
+          </div>
+          <div className="text-xs leading-relaxed text-slate-200 whitespace-pre-line space-y-2">
+            {aiSummary}
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Card className="p-5 border-slate-100 shadow-xs">
@@ -59,25 +114,26 @@ export default function LaporanKeuanganPage() {
                   <th className="py-3 px-4 text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
-                {transaksiList.map((t: any) => {
-                  const statusStr = (t.status || t.status_pembayaran || 'LUNAS').toString();
-                  return (
-                    <tr key={t.id} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-4 font-mono font-medium text-slate-800">{t.nomor || t.kode_transaksi || t.id}</td>
-                      <td className="py-3 px-4">{new Date(t.created_at || Date.now()).toLocaleDateString('id-ID')}</td>
-                      <td className="py-3 px-4">{t.pelanggan_nama || t.nama_pelanggan || 'Pelanggan Cash'}</td>
-                      <td className="py-3 px-4 text-right font-bold text-slate-800">{formatRupiah(t.total || 0)}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          statusStr.toLowerCase() === 'lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                        }`}>
-                          {statusStr.toUpperCase()}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
+              <tbody>
+                {transaksiList.map((t: any) => (
+                  <tr key={t.id} className="border-b hover:bg-slate-50">
+                    <td className="py-3 px-4 font-bold text-slate-800">{t.kode_transaksi || t.nomor}</td>
+                    <td className="py-3 px-4 text-slate-500">{t.created_at || t.tanggal || 'Hari Ini'}</td>
+                    <td className="py-3 px-4">{t.pelanggan_nama || t.nama_pembeli || 'Umum'}</td>
+                    <td className="py-3 px-4 text-right font-bold">{formatRupiah(t.total)}</td>
+                    <td className="py-3 px-4 text-center">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          (t.status || t.status_pembayaran) === 'lunas'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}
+                      >
+                        {(t.status || t.status_pembayaran) === 'lunas' ? 'Lunas' : 'Kredit'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

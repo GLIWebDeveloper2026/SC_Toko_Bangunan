@@ -28,13 +28,9 @@ const renderSidebarItems = (
     const IconComp = item.icon || null
 
     const iconElement = IconComp ? (
-      <div className={isCollapsed ? "flex items-center justify-center w-full h-full" : ""}>
-        <Icon icon={IconComp} height={22} width={22} className="mx-auto" />
-      </div>
+      <Icon icon={IconComp} height={22} width={22} className={isCollapsed ? 'mx-auto' : ''} />
     ) : (
-      <div className={isCollapsed ? "flex items-center justify-center w-full h-full" : ""}>
-        <Icon icon={'ri:checkbox-blank-circle-line'} height={10} width={10} className="mx-auto" />
-      </div>
+      <Icon icon={'ri:checkbox-blank-circle-line'} height={10} width={10} className={isCollapsed ? 'mx-auto' : ''} />
     )
 
     // Heading
@@ -67,9 +63,9 @@ const renderSidebarItems = (
     const linkTarget = item.url?.startsWith('https') ? '_blank' : '_self'
 
     const itemClassNames = isCollapsed
-      ? `w-12 h-12 !min-w-[48px] !min-h-[48px] !max-w-[48px] !max-h-[48px] mx-auto my-1.5 flex items-center justify-center !p-0 rounded-2xl transition-all duration-200 ${
+      ? `minimized-sidebar-item mt-1.5 rounded-full transition-all duration-200 ${
           isSelected
-            ? '!bg-sky-500/15 !text-sky-600 border border-sky-400/30 shadow-xs font-semibold'
+            ? '!bg-sky-500/15 !text-sky-600 border border-sky-300/40 shadow-xs font-semibold'
             : 'text-slate-600 dark:text-slate-300 hover:bg-sky-50 hover:text-sky-600'
         }`
       : isSubItem
