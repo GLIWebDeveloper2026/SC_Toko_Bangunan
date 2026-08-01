@@ -14,7 +14,7 @@ export default function Layout({
   return (
     <div className='flex w-full min-h-screen bg-slate-50 dark:bg-slate-950'>
       {/* Sidebar Desktop */}
-      <div className={`xl:block hidden shrink-0 ${isCollapsed ? 'w-[80px]' : 'w-[270px]'}`}>
+      <div className={`xl:block hidden shrink-0 sticky top-0 h-screen ${isCollapsed ? 'w-[80px]' : 'w-[270px]'}`}>
         <Sidebar />
       </div>
 

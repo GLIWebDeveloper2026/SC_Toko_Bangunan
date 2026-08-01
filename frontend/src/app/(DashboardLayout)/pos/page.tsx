@@ -837,11 +837,11 @@ export default function POSPage() {
                         Kebutuhan Bahan Oplosan:
                       </h4>
                       <div className="space-y-1 text-xs">
-                        {paintCalculation.komponen ? (
-                          paintCalculation.komponen.map((b: any, idx: number) => (
+                        {paintCalculation.bahan ? (
+                          paintCalculation.bahan.map((b: any, idx: number) => (
                             <div key={idx} className="flex justify-between items-center text-[11px]">
-                              <span>• {b.bahan}</span>
-                              <span className="text-gray-700 font-bold">{b.jumlah}</span>
+                              <span>• {b.nama_bahan}</span>
+                              <span className="text-gray-700 font-bold">{b.qty_dibutuhkan} {b.satuan}</span>
                             </div>
                           ))
                         ) : (
