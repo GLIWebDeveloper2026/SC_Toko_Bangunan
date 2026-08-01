@@ -45,22 +45,30 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    let category = await prisma.categories.findFirst();
+    const categoryName = body.kategori || 'Umum';
+    let category = await prisma.categories.findFirst({
+      where: { name: categoryName },
+    });
     if (!category) {
       category = await prisma.categories.create({
         data: {
-          name: body.kategori || 'Umum',
-          slug: (body.kategori || 'umum').toLowerCase().replace(/\s+/g, '-') + '-' + Date.now(),
+          name: categoryName,
+          slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
         },
       });
     }
 
-    let unit = await prisma.units.findFirst();
+    const unitName = body.satuan_beli || 'kaleng';
+    let unit = await prisma.units.findFirst({
+      where: { name: unitName },
+    });
     if (!unit) {
+      const unitCode = unitName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20) + '-' + Date.now().toString().slice(-4);
       unit = await prisma.units.create({
         data: {
-          name: body.satuan_beli || 'unit',
-          symbol: body.satuan_beli || 'unit',
+          code: unitCode,
+          name: unitName,
+          abbreviation: unitName.slice(0, 10),
         },
       });
     }
@@ -68,7 +76,7 @@ export async function POST(req: Request) {
     const skuCode = body.sku || `SKU-${Date.now().toString().slice(-6)}`;
     const slugName = (body.nama || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
 
-    const newProduct = await (prisma.products as any).create({
+    const newProduct = await prisma.products.create({
       data: {
         name: body.nama,
         sku: skuCode,
@@ -84,13 +92,13 @@ export async function POST(req: Request) {
       id: newProduct.id.toString(),
       nama: newProduct.name,
       kode_sku: newProduct.sku,
-      kategori: body.kategori,
-      satuan_beli: body.satuan_beli,
-      satuan_jual: [body.satuan_beli],
+      kategori: category.name,
+      satuan_beli: unit.name,
+      satuan_jual: [unit.name],
       stok: parseFloat(body.stok || '0'),
       harga_eceran: parseFloat(body.harga_eceran || '0'),
       harga_grosir: parseFloat(body.harga_grosir || '0'),
-      image_url: newProduct.image_url || body.image_url || '',
+      image_url: newProduct.image_url || '',
       is_custom_mix: body.is_custom_mix || false,
     });
   } catch (error: any) {

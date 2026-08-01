@@ -8,12 +8,42 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const productId = BigInt(id);
 
+    const categoryName = body.kategori || 'Umum';
+    let category = await prisma.categories.findFirst({
+      where: { name: categoryName },
+    });
+    if (!category) {
+      category = await prisma.categories.create({
+        data: {
+          name: categoryName,
+          slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(),
+        },
+      });
+    }
+
+    const unitName = body.satuan_beli || 'kaleng';
+    let unit = await prisma.units.findFirst({
+      where: { name: unitName },
+    });
+    if (!unit) {
+      const unitCode = unitName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20) + '-' + Date.now().toString().slice(-4);
+      unit = await prisma.units.create({
+        data: {
+          code: unitCode,
+          name: unitName,
+          abbreviation: unitName.slice(0, 10),
+        },
+      });
+    }
+
     const imageUrl = body.image_url || '';
 
     const updated = await prisma.products.update({
       where: { id: productId },
       data: {
         name: body.nama ? body.nama.slice(0, 150) : 'Produk',
+        category_id: category.id,
+        base_unit_id: unit.id,
         product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
         image_url: imageUrl,
       },
