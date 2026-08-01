@@ -1,0 +1,42 @@
+[
+  {
+    "id": "plg-001",
+    "kode": "PLG-UMUM",
+    "nama": "Pelanggan Umum / Cash",
+    "telepon": "-",
+    "alamat": "Pembelian Langsung di Toko",
+    "pricing_tier": "retail",
+    "limit_piutang": 0,
+    "total_piutang": 0
+  },
+  {
+    "id": "plg-002",
+    "kode": "PLG-WOWO",
+    "nama": "Pak Wowo (PT Bangun Jaya)",
+    "telepon": "081298765432",
+    "alamat": "Jl. Raya Industri No. 45, Kebayoran",
+    "pricing_tier": "wholesale",
+    "limit_piutang": 25000000,
+    "total_piutang": 8450000
+  },
+  {
+    "id": "plg-003",
+    "kode": "PLG-DARTO",
+    "nama": "Pak Darto Sutarman",
+    "telepon": "081311223344",
+    "alamat": "Proyek Perumahan Griya Rejeki Blok B",
+    "pricing_tier": "wholesale",
+    "limit_piutang": 15000000,
+    "total_piutang": 2100000
+  },
+  {
+    "id": "plg-004",
+    "kode": "PLG-BU-NANI",
+    "nama": "Ibu Nani Kurnia",
+    "telepon": "085677889900",
+    "alamat": "Kampung Melati RT 03/04",
+    "pricing_tier": "retail",
+    "limit_piutang": 5000000,
+    "total_piutang": 0
+  }
+]

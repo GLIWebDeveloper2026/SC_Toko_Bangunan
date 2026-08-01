@@ -1,0 +1,101 @@
+/* ============================================
+   Sidebar Override — Sumber Rejeki
+   Target: tailwind-sidebar / shadcn sidebar
+   ============================================ */
+
+/* --------------------------------------------------
+   BADGE
+-------------------------------------------------- */
+[data-slot='badge'] {
+  font-size: x-small;
+}
+
+/* --------------------------------------------------
+   EXPANDED SIDEBAR — button full width dengan teks
+   Pastikan tidak kena efek circle dari collapsed
+-------------------------------------------------- */
+[data-slot='sidebar-menu-button'] {
+  transition: all 0.2s ease-in-out;
+  border-radius: 0.75rem;
+  /* rounded-xl */
+  width: 100%;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+}
+
+[data-slot='sidebar-menu-button']:hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+/* --------------------------------------------------
+   COLLAPSED / MINIMIZED SIDEBAR
+   Hanya berlaku untuk item di dalam .minimized-sidebar-item
+-------------------------------------------------- */
+
+/* Container tiap nav item saat collapsed */
+.minimized-sidebar-item {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Button di dalam collapsed item */
+.minimized-sidebar-item [data-slot="sidebar-menu-button"] {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0 auto;
+  border-radius: 0.75rem;
+  /* rounded-xl, bukan full circle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-content: center;
+  color: hsl(var(--muted-foreground));
+  background-color: transparent;
+}
+
+/* Hover state collapsed item — ada feedback visual */
+.minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+/* Active state collapsed item */
+.minimized-sidebar-item.active [data-slot="sidebar-menu-button"],
+.minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"],
+.minimized-sidebar-item [data-slot="sidebar-menu-button"].active {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Active state hover — sedikit lebih gelap */
+.minimized-sidebar-item.active [data-slot="sidebar-menu-button"]:hover,
+.minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]:hover {
+  background-color: hsl(var(--primary) / 0.9);
+  color: hsl(var(--primary-foreground));
+}
+
+/* Icon size konsisten di collapsed */
+.minimized-sidebar-item [data-slot="sidebar-menu-button"] svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------
+   DISABLE hover bawaan library di collapsed
+   (hanya di dalam collapsible, bukan expanded)
+-------------------------------------------------- */
+[data-slot='collapsible'] [data-slot='sidebar-menu-item'] [data-slot='sidebar-menu-button']:hover {
+  background-color: transparent;
+}

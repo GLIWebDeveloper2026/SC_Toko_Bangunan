@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ord-001",
+    "nomor_order": "ONL/20260801/0815",
+    "pemesan": "Budi Santoso",
+    "telepon": "081234567890",
+    "alamat_kirim": "Jl. Mawar No. 12, Kebayoran Baru",
+    "total": 1360000,
+    "status": "menunggu_konfirmasi",
+    "created_at": "2026-08-01T08:15:00Z",
+    "items": [
+      { "produk_id": "prd-001", "nama": "Semen Tiga Roda 50kg", "qty": 20, "satuan": "sak", "harga": 68000, "subtotal": 1360000 }
+    ]
+  },
+  {
+    "id": "ord-002",
+    "nomor_order": "ONL/20260801/0840",
+    "pemesan": "CV Karya Mandiri",
+    "telepon": "081987654321",
+    "alamat_kirim": "Proyek Gudang Bintaro Sektor 9",
+    "total": 3600000,
+    "status": "diproses",
+    "created_at": "2026-08-01T08:40:00Z",
+    "items": [
+      { "produk_id": "prd-006", "nama": "Besi Beton Polos 10mm SNI", "qty": 50, "satuan": "batang", "harga": 72000, "subtotal": 3600000 }
+    ]
+  }
+]
