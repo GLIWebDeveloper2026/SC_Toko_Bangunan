@@ -69,11 +69,21 @@
   transition: all .25s ease;
 }
 
-/* Hover */
-.minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover {
-  background: #EFF6FF;
-  color: #2563EB;
-  transform: translateY(-2px);
+/* Hover - Hanya Ikon Menyala */
+.minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
+.minimized-sidebar-item:hover {
+  background: transparent !important;
+  color: #0284C7 !important;
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 5px rgba(2, 132, 199, 0.4));
+}
+
+.dark .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
+.dark .minimized-sidebar-item:hover {
+  background: transparent !important;
+  color: #38BDF8 !important;
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
 }
 
 /* Active - Ikon Menyala Berwarna */

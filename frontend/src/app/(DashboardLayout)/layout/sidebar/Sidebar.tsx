@@ -66,7 +66,7 @@ const renderSidebarItems = (
       ? `minimized-sidebar-item mt-1.5 transition-all duration-200 ${
           isSelected
             ? 'is-selected !bg-transparent !text-sky-500 font-bold scale-110 drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]'
-            : 'text-slate-400 dark:text-slate-400 hover:text-sky-500 hover:scale-105'
+            : '!bg-transparent text-slate-400 dark:text-slate-400 hover:!text-sky-500 hover:scale-110 transition-transform'
         }`
       : isSubItem
       ? `mt-0.5 text-link dark:text-darklink !hover:bg-transparent ${
