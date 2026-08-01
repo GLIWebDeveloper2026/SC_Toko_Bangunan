@@ -147,10 +147,37 @@
 
   background:
     linear-gradient(180deg,
-      #FFFFFF 0%,
-      #F8FBFF 100%);
-
+[data-slot="sidebar"] {
+  background: #FFFFFF;
   border-right: 1px solid #EEF2F7;
+}
+
+.dark [data-slot="sidebar"],
+[data-theme="dark"] [data-slot="sidebar"] {
+  background: #0F172A !important;
+  border-right: 1px solid #1E293B !important;
+}
+
+/* Dark Mode Text Colors for Sidebar */
+.dark [data-slot="sidebar-menu-button"],
+[data-theme="dark"] [data-slot="sidebar-menu-button"] {
+  color: #94A3B8 !important;
+}
+
+.dark [data-slot="sidebar-menu-button"]:hover,
+[data-theme="dark"] [data-slot="sidebar-menu-button"]:hover {
+  background: #1E293B !important;
+  color: #60A5FA !important;
+}
+
+.dark [data-slot="sidebar-menu-button"][data-active="true"],
+.dark .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] {
+  background: #1E3A8A !important;
+  color: #93C5FD !important;
+}
+
+.dark [data-slot="sidebar-group-label"] {
+  color: #64748B !important;
 }
 
 /* Menu Spacing */
