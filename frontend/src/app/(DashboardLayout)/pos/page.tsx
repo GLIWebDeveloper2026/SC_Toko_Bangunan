@@ -447,14 +447,14 @@ export default function POSPage() {
             <button
               onClick={() => handleProcessCheckout('kredit')}
               disabled={cart.length === 0 || checkoutMutation.isPending}
-              className="py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow disabled:opacity-50"
+              className="py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               Bayar Kredit / Bon
             </button>
             <button
               onClick={() => setShowConfirmModal(true)}
               disabled={cart.length === 0 || checkoutMutation.isPending}
-              className="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow disabled:opacity-50"
+              className="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               Bayar Lunas (Cash)
             </button>
@@ -503,14 +503,14 @@ export default function POSPage() {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold"
+                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition"
               >
                 Batal
               </button>
               <button
                 onClick={() => handleProcessCheckout('lunas')}
                 disabled={bayar < getTotal() || checkoutMutation.isPending}
-                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow disabled:opacity-50"
+                className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition"
               >
                 Selesaikan Transaksi
               </button>
@@ -525,7 +525,7 @@ export default function POSPage() {
           <div className="bg-white dark:bg-gray-800 w-full max-w-lg p-6 rounded-2xl shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-bold flex items-center gap-2">
-                <IconPaint className="w-5 h-5 text-purple-600" />
+                <IconPaint className="w-5 h-5 text-blue-600" />
                 Form Oplos Cat Custom: {selectedCatProduct.nama}
               </h3>
               <button onClick={() => setShowCatModal(false)}>
@@ -565,8 +565,8 @@ export default function POSPage() {
 
               {/* Ingredients breakdown preview */}
               {paintCalculation && (
-                <div className="p-3 bg-purple-50 dark:bg-gray-700/50 rounded-xl border border-purple-100 space-y-2">
-                  <h4 className="text-xs font-bold text-purple-900 dark:text-purple-200">
+                <div className="p-3 bg-blue-50 dark:bg-gray-700/50 rounded-xl border border-blue-100 space-y-2">
+                  <h4 className="text-xs font-bold text-blue-900 dark:text-blue-200">
                     Kebutuhan Bahan Oplosan:
                   </h4>
                   <div className="space-y-1 text-xs">
@@ -592,14 +592,14 @@ export default function POSPage() {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => setShowCatModal(false)}
-                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold"
+                className="flex-1 py-2.5 border border-gray-300 rounded-xl text-xs font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition"
               >
                 Batal
               </button>
               <button
                 onClick={handleAddCustomPaintToCart}
                 disabled={!paintCalculation?.dapat_dibuat}
-                className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow disabled:opacity-50"
+                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition"
               >
                 Tambahkan ke Keranjang
               </button>
