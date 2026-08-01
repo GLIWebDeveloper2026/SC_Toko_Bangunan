@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import produkData from '@/data/produk.json';
+import { prisma } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +11,9 @@ export async function POST(req: Request) {
     // FEATURE 1: AI SMART SEARCH (Pencarian Bahasa Awam Pembeli)
     // -------------------------------------------------------------
     if (action === 'smart_search') {
+      const products = await prisma.products.findMany({ take: 50 });
+      const catalog = products.map((p) => ({ id: p.id.toString(), nama: p.name, sku: p.sku }));
+
       if (apiKey) {
         const response = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
@@ -24,8 +27,8 @@ export async function POST(req: Request) {
               {
                 role: 'system',
                 content: `Anda adalah pakar toko bangunan material. Tugas Anda adalah mencocokkan pencarian bahasa awam pembeli offline ke produk yang paling relevan dari katalog toko.
-Katalog Produk: ${JSON.stringify(produkData.map((p) => ({ id: p.id, nama: p.nama, sku: p.kode_sku, kategori: p.kategori })))}
-Kembalikan JSON dengan format: { "matched_ids": ["prd-xxx"], "explanation": "alasan singkat" }`,
+Katalog Produk: ${JSON.stringify(catalog)}
+Kembalikan JSON dengan format: { "matched_ids": ["1"], "explanation": "alasan singkat" }`,
               },
               { role: 'user', content: query },
             ],
@@ -39,19 +42,16 @@ Kembalikan JSON dengan format: { "matched_ids": ["prd-xxx"], "explanation": "ala
       } else {
         // Smart Fallback jika API Key belum diisi
         const queryLower = query.toLowerCase();
-        const matched = produkData.filter(
+        const matched = products.filter(
           (p) =>
-            p.nama.toLowerCase().includes(queryLower) ||
-            p.kategori.toLowerCase().includes(queryLower) ||
-            (queryLower.includes('pipa') && p.nama.toLowerCase().includes('pipa')) ||
-            (queryLower.includes('semen') && p.nama.toLowerCase().includes('semen')) ||
-            (queryLower.includes('cat') && p.nama.toLowerCase().includes('cat')) ||
-            (queryLower.includes('paku') && p.nama.toLowerCase().includes('paku'))
+            p.name.toLowerCase().includes(queryLower) ||
+            (queryLower.includes('cat') && p.name.toLowerCase().includes('cat')) ||
+            (queryLower.includes('semen') && p.name.toLowerCase().includes('semen'))
         );
 
         return NextResponse.json({
           success: true,
-          matched_ids: matched.map((p) => p.id),
+          matched_ids: matched.map((p) => p.id.toString()),
           explanation: `Rekomendasi AI berdasarkan kecocokan material toko untuk: "${query}"`,
         });
       }

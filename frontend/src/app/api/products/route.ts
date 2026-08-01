@@ -8,26 +8,29 @@ export async function GET() {
       orderBy: {
         id: 'asc',
       },
+      include: {
+        categories: true,
+        units: true,
+        inventory_balances: true,
+      },
     });
 
-    const categories = await prisma.categories.findMany();
-    const categoryMap = new Map(categories.map((c) => [c.id.toString(), c.name]));
-
     const mapped = products.map((p: any) => {
+      const isMix = p.product_type === 'custom_mix' || p.product_type === 'raw_material';
       return {
         id: p.id.toString(),
         kode_sku: p.sku || `SKU-${p.id}`,
         nama: p.name,
-        kategori: categoryMap.get(p.category_id.toString()) || 'Umum',
-        satuan_beli: 'kaleng',
-        satuan_jual: ['kaleng'],
-        stok: p.inventory_balances?.on_hand_base_qty ? Number(p.inventory_balances.on_hand_base_qty) : 50,
+        kategori: p.categories?.name || 'Umum',
+        satuan_beli: p.units?.name || 'kaleng',
+        satuan_jual: [p.units?.name || 'kaleng'],
+        stok: p.inventory_balances?.on_hand_base_qty ? Number(p.inventory_balances.on_hand_base_qty) : (isMix ? 0 : 50),
         min_stok: 10,
         harga_eceran: 75000,
         harga_grosir: 68000,
         min_qty_grosir: 10,
         image_url: p.image_url || '',
-        is_custom_mix: p.product_type === 'custom_mix' || p.name.toLowerCase().includes('cat'),
+        is_custom_mix: isMix,
       };
     });
 

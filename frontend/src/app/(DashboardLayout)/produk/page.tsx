@@ -111,9 +111,9 @@ export default function ProdukPage() {
     setEditingProduk(null);
     setFormData({
       nama: '',
-      kategori: 'semen',
-      satuan_beli: 'sak',
-      satuan_jual: 'sak, kg',
+      kategori: 'Cat Tembok',
+      satuan_beli: 'kaleng',
+      satuan_jual: 'kaleng',
       stok: '0',
       harga_eceran: '0',
       harga_grosir: '0',
@@ -245,6 +245,7 @@ export default function ProdukPage() {
             <thead className="bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-200 uppercase text-[11px]">
               <tr>
                 <th className="p-4">Foto</th>
+                <th className="p-4">Kode SKU</th>
                 <th className="p-4">Nama Produk</th>
                 <th className="p-4">Kategori</th>
                 <th className="p-4">Satuan Beli / Jual</th>
@@ -259,6 +260,7 @@ export default function ProdukPage() {
                 [...Array(5)].map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td className="p-4"><Skeleton className="h-10 w-10 bg-slate-200 dark:bg-slate-700 rounded-xl" /></td>
+                    <td className="p-4"><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
                     <td className="p-4"><Skeleton className="h-4 w-36 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
                     <td className="p-4"><Skeleton className="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
                     <td className="p-4"><Skeleton className="h-4 w-28 bg-slate-200 dark:bg-slate-700 rounded-md" /></td>
@@ -270,7 +272,7 @@ export default function ProdukPage() {
                 ))
               ) : produkList.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-gray-400">
+                  <td colSpan={9} className="text-center py-8 text-gray-400">
                     Belum ada produk. Klik 'Tambah Produk Baru' untuk menginput.
                   </td>
                 </tr>
@@ -287,6 +289,9 @@ export default function ProdukPage() {
                             <IconBox className="w-6 h-6 text-slate-400" />
                           )}
                         </div>
+                      </td>
+                      <td className="p-4 font-mono text-gray-500 font-bold">
+                        {prod.kode_sku}
                       </td>
                       <td className="p-4 font-bold text-gray-900 dark:text-white">
                         {prod.nama}
@@ -488,15 +493,14 @@ export default function ProdukPage() {
                         <select
                           value={formData.kategori}
                           onChange={(e) => setFormData({ ...formData, kategori: e.target.value })}
-                          className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 font-medium capitalize"
+                          className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                         >
-                          <option value="semen">Semen</option>
-                          <option value="cat">Cat</option>
-                          <option value="paku">Paku</option>
-                          <option value="pipa">Pipa</option>
-                          <option value="besi">Besi</option>
-                          <option value="kabel">Kabel</option>
-                          <option value="pasir">Pasir</option>
+                          <option value="Cat Tembok">Cat Tembok</option>
+                          <option value="Cat Kayu & Besi">Cat Kayu & Besi</option>
+                          <option value="Thinner & Pelarut">Thinner & Pelarut</option>
+                          <option value="Alat Cat">Alat Cat</option>
+                          <option value="Bahan Baku">Bahan Baku</option>
+                          <option value="Semen">Semen</option>
                         </select>
                       </div>
                     </div>
@@ -511,12 +515,12 @@ export default function ProdukPage() {
                           onChange={(e) => setFormData({ ...formData, satuan_beli: e.target.value })}
                           className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                         >
-                          <option value="sak">sak</option>
-                          <option value="dus">dus</option>
                           <option value="kaleng">kaleng</option>
-                          <option value="batang">batang</option>
-                          <option value="roll">roll</option>
-                          <option value="kubik">kubik</option>
+                          <option value="botol">botol</option>
+                          <option value="pcs">pcs</option>
+                          <option value="sak">sak</option>
+                          <option value="kg">kg</option>
+                          <option value="liter">liter</option>
                         </select>
                       </div>
                     </div>

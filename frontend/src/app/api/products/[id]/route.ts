@@ -8,12 +8,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const productId = BigInt(id);
 
-    const updated = await (prisma.products as any).update({
+    const imageUrl = body.image_url || '';
+
+    const updated = await prisma.products.update({
       where: { id: productId },
       data: {
-        name: body.nama,
+        name: body.nama ? body.nama.slice(0, 150) : 'Produk',
         product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
-        ...(body.image_url ? { image_url: body.image_url } : {}),
+        image_url: imageUrl,
       },
     });
 
@@ -27,7 +29,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       stok: parseFloat(body.stok || '0'),
       harga_eceran: parseFloat(body.harga_eceran || '0'),
       harga_grosir: parseFloat(body.harga_grosir || '0'),
-      image_url: body.image_url || '',
+      image_url: updated.image_url || body.image_url || '',
       is_custom_mix: body.is_custom_mix || false,
     });
   } catch (error: any) {

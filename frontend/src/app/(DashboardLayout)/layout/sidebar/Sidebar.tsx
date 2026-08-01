@@ -153,13 +153,13 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
             {isCollapsed ? (
               <button
                 title="Keluar"
-                className="w-10 h-10 mx-auto flex items-center justify-center bg-sky-500 hover:bg-sky-600 text-white rounded-full transition shadow-md shadow-sky-500/25 shrink-0"
+                className="w-10 h-10 mx-auto flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white rounded-full transition shadow-md shadow-rose-500/25 shrink-0"
               >
                 <Icon icon="solar:logout-3-linear" height={20} width={20} />
               </button>
             ) : (
               <button
-                className="w-full flex items-center gap-3 px-4 py-3 bg-sky-500 hover:bg-sky-600 text-white font-semibold text-sm rounded-2xl transition shadow-md shadow-sky-500/20"
+                className="w-full flex items-center gap-3 px-4 py-3 bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm rounded-2xl transition shadow-md shadow-rose-500/20"
               >
                 <Icon icon="solar:logout-3-linear" height={20} width={20} />
                 <span>Keluar</span>
