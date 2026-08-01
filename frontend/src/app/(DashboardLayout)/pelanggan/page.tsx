@@ -172,7 +172,7 @@ export default function PelangganPage() {
                   </td>
                 </tr>
               ) : (
-                pelangganList.map((cust: Pelanggan) => {
+                pelangganList.map((cust: any) => {
                   const hutangNum = parseFloat(cust.saldo_hutang || '0');
                   return (
                     <tr key={cust.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">

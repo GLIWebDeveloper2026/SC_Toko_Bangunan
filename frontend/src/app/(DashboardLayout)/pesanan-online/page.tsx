@@ -132,7 +132,7 @@ export default function PesananOnlinePage() {
                   </td>
                 </tr>
               ) : (
-                pesananList.map((order: PesananOnline) => (
+                pesananList.map((order: any) => (
                   <tr key={order.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                     <td className="p-4 font-bold text-blue-600">{order.nomor}</td>
                     <td className="p-4">

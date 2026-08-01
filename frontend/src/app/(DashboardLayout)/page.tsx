@@ -195,7 +195,7 @@ export default function DashboardPage() {
                     <span className="text-slate-700 dark:text-slate-200 font-medium truncate">{p.nama}</span>
                   </div>
                   <span className="text-slate-500 font-semibold shrink-0">
-                    {p.stok} {p.satuan_dasar}
+                    {p.stok} {p.satuan_beli || p.satuan_jual?.[0] || ''}
                   </span>
                 </div>
               ))}
@@ -234,8 +234,8 @@ export default function DashboardPage() {
                   <p className="font-semibold text-slate-700 dark:text-slate-200">{p.nama}</p>
                   <p className="text-[11px] text-slate-400 uppercase">{p.kategori}</p>
                 </div>
-                <span className="font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-lg">
-                  Sisa {p.stok} {p.satuan_dasar}
+                <span className="font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 rounded-md shrink-0">
+                  Sisa {p.stok} {p.satuan_beli || p.satuan_jual?.[0] || ''}
                 </span>
               </div>
             ))}
