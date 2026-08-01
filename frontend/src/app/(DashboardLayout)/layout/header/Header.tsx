@@ -43,31 +43,32 @@ const Header = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-2 ${
-          isSticky ? 'bg-background shadow-md fixed w-full' : 'bg-transparent'
-        }`}>
+        className={`sticky top-0 z-2 ${isSticky ? 'bg-background shadow-md fixed w-full' : 'bg-transparent'
+          }`}>
         <nav
           className={`rounded-none  py-4 sm:ps-6 max-w-full! sm:pe-10 dark:bg-dark flex justify-between items-center px-6`}>
-          {/* Mobile Toggle Icon */}
-          <div
-            onClick={() => {
-              setIsOpen(true)
-            }}
-            className='px-3.5 hover:text-primary dark:hover:text-primary text-link dark:text-darklink relative after:absolute after:w-10 after:h-10 after:rounded-full hover:after:bg-lightprimary  after:bg-transparent rounded-full xl:hidden flex justify-center items-center cursor-pointer'>
-            <Icon icon='tabler:menu-2' height={20} width={20} />
-          </div>
+          {/* Mobile navigation control */}
+          <button
+            type='button'
+            onClick={() => setIsOpen(true)}
+            aria-label='Buka menu navigasi'
+            className='xl:hidden flex size-11 shrink-0 items-center justify-center rounded-full text-link transition-colors hover:bg-lightprimary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'>
+            <Icon icon='tabler:menu-2' height={22} width={22} />
+          </button>
 
-          {/* Desktop Toggle Minimize Sidebar Button */}
-          <div
+          {/* Desktop sidebar collapse control */}
+          <button
+            type='button'
             onClick={toggleSidebar}
-            title={isCollapsed ? 'Expand Sidebar' : 'Minimize Sidebar'}
-            className='hidden xl:flex p-2 hover:text-primary dark:hover:text-primary text-link dark:text-darklink rounded-full hover:bg-lightprimary/60 cursor-pointer transition items-center justify-center mr-4'>
+            aria-label={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+            title={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+            className='hidden xl:flex size-11 shrink-0 items-center justify-center rounded-full text-link transition-colors hover:bg-lightprimary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 mr-4'>
             <Icon
               icon={isCollapsed ? 'tabler:layout-sidebar-left-expand' : 'tabler:layout-sidebar-left-collapse'}
               height={22}
               width={22}
             />
-          </div>
+          </button>
 
           <div className='block xl:hidden'>
             <FullLogo />
