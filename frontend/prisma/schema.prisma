@@ -53,25 +53,27 @@ model customer_members {
 }
 
 model customers {
-  id               BigInt             @id @default(autoincrement())
-  name             String             @db.VarChar(150)
-  phone            String?            @db.VarChar(30)
-  email            String?            @db.VarChar(150)
-  address          String?
-  pricing_tier_id  BigInt?
-  credit_enabled   Boolean            @default(false)
-  credit_limit     Decimal?           @db.Decimal(18, 2)
-  credit_term_days Int?
-  is_active        Boolean            @default(true)
-  created_at       DateTime?          @db.Timestamp(0)
-  updated_at       DateTime?          @db.Timestamp(0)
-  deleted_at       DateTime?          @db.Timestamp(0)
-  customer_members customer_members[]
-  pricing_tiers    pricing_tiers?     @relation(fields: [pricing_tier_id], references: [id], onUpdate: NoAction, map: "customers_pricing_tier_id_foreign")
-  orders           orders[]
-  payments         payments[]
-  receivables      receivables[]
-  returns          returns[]
+  id                 BigInt               @id @default(autoincrement())
+  name               String               @db.VarChar(150)
+  phone              String?              @db.VarChar(30)
+  email              String?              @db.VarChar(150)
+  address            String?
+  pricing_tier_id    BigInt?
+  credit_enabled     Boolean              @default(false)
+  credit_limit       Decimal?             @db.Decimal(18, 2)
+  credit_term_days   Int?
+  is_active          Boolean              @default(true)
+  created_at         DateTime?            @db.Timestamp(0)
+  updated_at         DateTime?            @db.Timestamp(0)
+  deleted_at         DateTime?            @db.Timestamp(0)
+  customer_addresses customer_addresses[]
+  customer_members   customer_members[]
+  pricing_tiers      pricing_tiers?       @relation(fields: [pricing_tier_id], references: [id], onUpdate: NoAction, map: "customers_pricing_tier_id_foreign")
+  orders             orders[]
+  payments           payments[]
+  receivables        receivables[]
+  returns            returns[]
+  users              users?
 
   @@index([is_active], map: "customers_is_active_index")
 }
@@ -197,32 +199,41 @@ model order_items {
 }
 
 model orders {
-  id                 BigInt               @id @default(autoincrement())
-  order_number       String               @unique(map: "orders_order_number_unique") @db.VarChar(40)
-  customer_id        BigInt?
-  customer_member_id BigInt?
-  channel            String               @default("pos") @db.VarChar(20)
-  status             String               @default("draft") @db.VarChar(30)
-  fulfillment_type   String?              @db.VarChar(20)
-  subtotal           Decimal              @default(0) @db.Decimal(18, 2)
-  discount_total     Decimal              @default(0) @db.Decimal(18, 2)
-  grand_total        Decimal              @default(0) @db.Decimal(18, 2)
-  paid_total         Decimal              @default(0) @db.Decimal(18, 2)
-  due_total          Decimal              @default(0) @db.Decimal(18, 2)
-  created_by         BigInt?
-  idempotency_key    String?              @unique(map: "orders_idempotency_key_unique") @db.Uuid
-  notes              String?
-  created_at         DateTime?            @db.Timestamp(0)
-  updated_at         DateTime?            @db.Timestamp(0)
-  discount_overrides discount_overrides[]
-  order_items        order_items[]
-  users              users?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_created_by_foreign")
-  customers          customers?           @relation(fields: [customer_id], references: [id], onUpdate: NoAction, map: "orders_customer_id_foreign")
-  customer_members   customer_members?    @relation(fields: [customer_member_id], references: [id], onUpdate: NoAction, map: "orders_customer_member_id_foreign")
-  payments           payments[]
-  receivables        receivables?
-  returns            returns[]
-  stock_reservations stock_reservations[]
+  id                  BigInt               @id @default(autoincrement())
+  order_number        String               @unique(map: "orders_order_number_unique") @db.VarChar(40)
+  customer_id         BigInt?
+  customer_member_id  BigInt?
+  channel             String               @default("pos") @db.VarChar(20)
+  status              String               @default("draft") @db.VarChar(30)
+  fulfillment_type    String?              @db.VarChar(20)
+  subtotal            Decimal              @default(0) @db.Decimal(18, 2)
+  discount_total      Decimal              @default(0) @db.Decimal(18, 2)
+  grand_total         Decimal              @default(0) @db.Decimal(18, 2)
+  paid_total          Decimal              @default(0) @db.Decimal(18, 2)
+  due_total           Decimal              @default(0) @db.Decimal(18, 2)
+  created_by          BigInt?
+  idempotency_key     String?              @unique(map: "orders_idempotency_key_unique") @db.Uuid
+  notes               String?
+  created_at          DateTime?            @db.Timestamp(0)
+  updated_at          DateTime?            @db.Timestamp(0)
+  tracking_token      String?              @unique(map: "orders_tracking_token_unique") @db.VarChar(64)
+  request_fingerprint String?              @db.VarChar(64)
+  recipient_name      String?              @db.VarChar(150)
+  recipient_phone     String?              @db.VarChar(30)
+  address_label       String?              @db.VarChar(100)
+  address_line        String?
+  city                String?              @db.VarChar(100)
+  postal_code         String?              @db.VarChar(20)
+  delivery_notes      String?
+  discount_overrides  discount_overrides[]
+  order_items         order_items[]
+  users               users?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_created_by_foreign")
+  customers           customers?           @relation(fields: [customer_id], references: [id], onUpdate: NoAction, map: "orders_customer_id_foreign")
+  customer_members    customer_members?    @relation(fields: [customer_member_id], references: [id], onUpdate: NoAction, map: "orders_customer_member_id_foreign")
+  payments            payments[]
+  receivables         receivables?
+  returns             returns[]
+  stock_reservations  stock_reservations[]
 
   @@index([channel], map: "orders_channel_index")
   @@index([channel, status], map: "orders_channel_status_index")
@@ -336,6 +347,7 @@ model products {
   created_at            DateTime?               @db.Timestamp(0)
   updated_at            DateTime?               @db.Timestamp(0)
   deleted_at            DateTime?               @db.Timestamp(0)
+  image_url             String?                 @db.VarChar(2048)
   inventory_balances    inventory_balances?
   mix_order_ingredients mix_order_ingredients[]
   order_items           order_items[]
@@ -495,13 +507,33 @@ model users {
   remember_token                      String?              @db.VarChar(100)
   created_at                          DateTime?            @db.Timestamp(0)
   updated_at                          DateTime?            @db.Timestamp(0)
+  customer_id                         BigInt?              @unique(map: "users_customer_id_unique")
   discount_overrides                  discount_overrides[]
   orders                              orders[]
   payments                            payments[]
   returns_returns_created_byTousers   returns[]            @relation("returns_created_byTousers")
   returns_returns_inspected_byTousers returns[]            @relation("returns_inspected_byTousers")
   stock_movements                     stock_movements[]
+  customers                           customers?           @relation(fields: [customer_id], references: [id], onUpdate: NoAction, map: "users_customer_id_foreign")
 
   @@index([is_active], map: "users_is_active_index")
   @@index([role], map: "users_role_index")
+}
+
+model customer_addresses {
+  id             BigInt    @id @default(autoincrement())
+  customer_id    BigInt
+  label          String    @db.VarChar(100)
+  recipient_name String    @db.VarChar(150)
+  phone          String    @db.VarChar(30)
+  address_line   String
+  city           String    @db.VarChar(100)
+  postal_code    String?   @db.VarChar(20)
+  notes          String?
+  is_default     Boolean   @default(false)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+  customers      customers @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "customer_addresses_customer_id_foreign")
+
+  @@index([customer_id, is_default], map: "customer_addresses_customer_id_is_default_index")
 }

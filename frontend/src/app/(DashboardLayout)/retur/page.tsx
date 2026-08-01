@@ -72,14 +72,11 @@ export default function ReturPage() {
   // Create Return Mutation
   const createMutation = useMutation({
     mutationFn: async (payload: any) => {
-      try {
-        return await api.post('/api/retur', payload);
-      } catch (e) {
-        return await mockService.createRetur(payload);
-      }
+      const res = await api.post('/returns', payload);
+      return res.data || res;
     },
     onSuccess: (data: any) => {
-      toast.success(`Pengajuan Retur ${data?.nomor_retur || data?.data?.nomor || ''} berhasil dibuat`);
+      toast.success(`Pengajuan Retur ${data?.nomor_retur || data?.kode_retur || 'RTR-SUCCESS'} berhasil dibuat`);
       queryClient.invalidateQueries({ queryKey: ['retur'] });
       setShowCreateModal(false);
       resetCreateForm();
@@ -92,14 +89,11 @@ export default function ReturPage() {
   // Process Return Mutation
   const prosesMutation = useMutation({
     mutationFn: async (payload: any) => {
-      try {
-        return await api.patch(`/api/retur/${selectedRetur?.id}/proses`, payload);
-      } catch (e) {
-        return await mockService.updateReturStatus(selectedRetur?.id || '', 'disetujui');
-      }
+      const res = await api.post('/returns', payload);
+      return res.data || res;
     },
     onSuccess: () => {
-      toast.success('Retur berhasil diproses! Stok & Tagihan telah diperbarui.');
+      toast.success('Retur berhasil diproses! Stok & Saldo tagihan telah diperbarui.');
       queryClient.invalidateQueries({ queryKey: ['retur'] });
       queryClient.invalidateQueries({ queryKey: ['produk'] });
       queryClient.invalidateQueries({ queryKey: ['pelanggan'] });

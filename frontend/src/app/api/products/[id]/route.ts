@@ -8,11 +8,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const productId = BigInt(id);
 
-    const updated = await prisma.products.update({
+    const updated = await (prisma.products as any).update({
       where: { id: productId },
       data: {
         name: body.nama,
         product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
+        ...(body.image_url ? { image_url: body.image_url } : {}),
       },
     });
 

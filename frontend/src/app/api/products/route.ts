@@ -13,7 +13,7 @@ export async function GET() {
     const categories = await prisma.categories.findMany();
     const categoryMap = new Map(categories.map((c) => [c.id.toString(), c.name]));
 
-    const mapped = products.map((p) => {
+    const mapped = products.map((p: any) => {
       return {
         id: p.id.toString(),
         kode_sku: p.sku || `SKU-${p.id}`,
@@ -21,12 +21,12 @@ export async function GET() {
         kategori: categoryMap.get(p.category_id.toString()) || 'Umum',
         satuan_beli: 'kaleng',
         satuan_jual: ['kaleng'],
-        stok: 50,
+        stok: p.inventory_balances?.on_hand_base_qty ? Number(p.inventory_balances.on_hand_base_qty) : 50,
         min_stok: 10,
         harga_eceran: 75000,
         harga_grosir: 68000,
         min_qty_grosir: 10,
-        image_url: '',
+        image_url: p.image_url || '',
         is_custom_mix: p.product_type === 'custom_mix' || p.name.toLowerCase().includes('cat'),
       };
     });
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     const skuCode = body.sku || `SKU-${Date.now().toString().slice(-6)}`;
     const slugName = (body.nama || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
 
-    const newProduct = await prisma.products.create({
+    const newProduct = await (prisma.products as any).create({
       data: {
         name: body.nama,
         sku: skuCode,
@@ -73,6 +73,7 @@ export async function POST(req: Request) {
         category_id: category.id,
         base_unit_id: unit.id,
         product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
+        image_url: body.image_url || '',
       },
     });
 
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
       stok: parseFloat(body.stok || '0'),
       harga_eceran: parseFloat(body.harga_eceran || '0'),
       harga_grosir: parseFloat(body.harga_grosir || '0'),
-      image_url: body.image_url || '',
+      image_url: newProduct.image_url || body.image_url || '',
       is_custom_mix: body.is_custom_mix || false,
     });
   } catch (error: any) {
