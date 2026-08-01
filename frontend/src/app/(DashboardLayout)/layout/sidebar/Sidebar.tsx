@@ -28,9 +28,13 @@ const renderSidebarItems = (
     const IconComp = item.icon || null
 
     const iconElement = IconComp ? (
-      <Icon icon={IconComp} height={22} width={22} className={isCollapsed ? 'mx-auto' : ''} />
+      <div className={isCollapsed ? "flex items-center justify-center w-full h-full" : ""}>
+        <Icon icon={IconComp} height={22} width={22} className="mx-auto" />
+      </div>
     ) : (
-      <Icon icon={'ri:checkbox-blank-circle-line'} height={10} width={10} className={isCollapsed ? 'mx-auto' : ''} />
+      <div className={isCollapsed ? "flex items-center justify-center w-full h-full" : ""}>
+        <Icon icon={'ri:checkbox-blank-circle-line'} height={10} width={10} className="mx-auto" />
+      </div>
     )
 
     // Heading
