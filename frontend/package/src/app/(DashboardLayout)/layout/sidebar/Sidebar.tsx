@@ -63,17 +63,14 @@ const renderSidebarItems = (
     const linkTarget = item.url?.startsWith('https') ? '_blank' : '_self'
 
     const itemClassNames = isCollapsed
-      ? `minimized-sidebar-item ${isSelected ? 'is-selected is-active' : ''} mt-1.5 transition-all duration-200 ${
-          isSelected
-            ? '!bg-transparent !text-sky-500 font-bold scale-110'
-            : '!bg-transparent text-slate-500 dark:text-slate-400 hover:!text-sky-500 hover:scale-110 transition-transform'
-        }`
+      ? `minimized-sidebar-item ${isSelected ? 'is-selected is-active' : ''} mt-1.5 transition-all duration-200 ${isSelected
+        ? '!bg-transparent !text-sky-500 font-bold scale-110'
+        : '!bg-transparent text-slate-500 dark:text-slate-400 hover:!text-sky-500 hover:scale-110 transition-transform'
+      }`
       : isSubItem
-      ? `mt-0.5 text-link dark:text-darklink !hover:bg-transparent ${
-          isSelected ? '!bg-transparent !text-sky-600 font-semibold' : ''
+        ? `mt-0.5 text-link dark:text-darklink !hover:bg-transparent ${isSelected ? '!bg-transparent !text-sky-600 font-semibold' : ''
         } !px-2`
-      : `mt-1 px-3 py-2.5 text-link dark:text-darklink hover:bg-sky-50 hover:text-sky-600 !rounded-2xl transition-all duration-200 ${
-          isSelected ? '!bg-sky-500/15 !text-sky-600 font-semibold border border-sky-300/40 shadow-xs' : ''
+        : `mt-1 px-3 py-2.5 text-link dark:text-darklink hover:bg-sky-50 hover:text-sky-600 !rounded-2xl transition-all duration-200 ${isSelected ? '!bg-sky-500/15 !text-sky-600 font-semibold border border-sky-300/40 shadow-xs' : ''
         }`
 
     return (
@@ -114,9 +111,8 @@ const SidebarLayout = ({ onClose }: { onClose?: () => void }) => {
       width={isCollapsed ? '80px' : '270px'}
       showTrigger={false}
       mode={sidebarMode}
-      className={`fixed left-0 top-0 border-r border-slate-100 dark:border-slate-800/80 shadow-xs bg-background z-10 h-screen transition-all duration-300 ${
-        isCollapsed ? 'w-[80px]' : 'w-[270px]'
-      }`}>
+      className={`fixed left-0 top-0 border-r border-slate-100 dark:border-slate-800/80 shadow-xs bg-background z-10 h-screen transition-all duration-300 ${isCollapsed ? 'w-[80px]' : 'w-[270px]'
+        }`}>
       {/* Header Logo */}
       <div className={`px-0 flex flex-col justify-center brand-logo border-b border-slate-100 dark:border-slate-800/50 ${isCollapsed ? 'items-center py-3 w-full' : 'items-start px-4 py-4 h-[70px]'}`}>
         <AMLogo component={Link} href='/' img=''>

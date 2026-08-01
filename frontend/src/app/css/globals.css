@@ -18,12 +18,12 @@ main {
 }
 
 @theme {
-  
+
   --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
-  
+
   --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
   --shadow-btn-shadow: rgba(0, 0, 0, 0.05) 0 9px 17.5px;
-  --shadow-boxShadow: 7px 7px 10px rgba(0,0,0,.03);
+  --shadow-boxShadow: 7px 7px 10px rgba(0, 0, 0, .03);
 
   --radius-sm: 4px;
   --radius-md: 7px;
@@ -164,8 +164,8 @@ main {
     @apply flex items-center gap-4 p-3;
   }
 
-  .sales-overview select{
-    @apply pr-9!;
+  .sales-overview select {
+    @apply pr-9 !;
   }
 
 }
@@ -217,6 +217,7 @@ main {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -231,4 +232,3 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 input[type="time"] {
   -moz-appearance: textfield;
 }
-
