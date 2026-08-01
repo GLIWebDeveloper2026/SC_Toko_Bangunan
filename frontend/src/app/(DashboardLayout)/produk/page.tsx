@@ -205,7 +205,7 @@ export default function ProdukPage() {
                   </td>
                 </tr>
               ) : (
-                produkList.map((prod: Produk) => {
+                produkList.map((prod: any) => {
                   const stokNum = parseFloat(prod.stok);
                   return (
                     <tr key={prod.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">

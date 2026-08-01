@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { mockService } from '@/lib/mockService';
 import { usePOSStore } from '@/stores/pos.store';
 import { Produk, Pelanggan } from '@/types';
 import { formatRupiah, formatNumber } from '@/lib/utils';
@@ -218,7 +219,7 @@ export default function POSPage() {
             <div className="py-12 text-center text-xs text-gray-400">Tidak ada produk ditemukan.</div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {produkList.map((prod: Produk) => {
+              {produkList.map((prod: any) => {
                 const stokVal = parseFloat(prod.stok);
                 const isOutOfStock = stokVal <= 0 && !prod.is_custom_mix;
 
@@ -320,7 +321,7 @@ export default function POSPage() {
                 >
                   Pelanggan Umum
                 </button>
-                {pelangganList.map((cust: Pelanggan) => (
+                {pelangganList.map((cust: any) => (
                   <button
                     key={cust.id}
                     onClick={() => {

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { mockService } from '@/lib/mockService';
 import { Retur, Produk, Pelanggan } from '@/types';
 import { formatRupiah, formatNumber } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -103,7 +104,7 @@ export default function ReturPage() {
 
   const handleAddItemToReturn = () => {
     if (!selectedProdukId) return;
-    const prod = produkList.find((p: Produk) => p.id === selectedProdukId);
+    const prod = produkList.find((p: any) => p.id === selectedProdukId);
     if (!prod) return;
 
     setReturnItems([
@@ -176,7 +177,7 @@ export default function ReturPage() {
                   </td>
                 </tr>
               ) : (
-                returList.map((ret: Retur) => (
+                returList.map((ret: any) => (
                   <tr key={ret.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                     <td className="p-4 font-bold text-blue-600">{ret.nomor}</td>
                     <td className="p-4 font-medium text-gray-900 dark:text-white">
@@ -235,7 +236,7 @@ export default function ReturPage() {
                   className="w-full p-2 bg-gray-50 dark:bg-gray-700 border rounded-xl text-xs outline-none"
                 >
                   <option value="">-- Pelanggan Umum --</option>
-                  {pelangganList.map((c: Pelanggan) => (
+                  {pelangganList.map((c: any) => (
                     <option key={c.id} value={c.id}>
                       {c.nama} ({c.telepon || 'No Telp'})
                     </option>
@@ -265,7 +266,7 @@ export default function ReturPage() {
                     className="sm:col-span-2 p-2 bg-white dark:bg-gray-800 border rounded-lg text-xs outline-none"
                   >
                     <option value="">-- Pilih Produk --</option>
-                    {produkList.map((p: Produk) => (
+                    {produkList.map((p: any) => (
                       <option key={p.id} value={p.id}>
                         {p.nama}
                       </option>

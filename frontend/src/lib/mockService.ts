@@ -32,6 +32,16 @@ export const mockService = {
     await delay();
     return [...transaksiData];
   },
+  createTransaksi: async (payload: any) => {
+    await delay();
+    return {
+      id: `trx-${Date.now()}`,
+      kode_transaksi: `TRX-${Math.floor(100000 + Math.random() * 900000)}`,
+      total: payload.total || 0,
+      metode_pembayaran: payload.metode_pembayaran || 'tunai',
+      created_at: new Date().toISOString(),
+    };
+  },
 
   // Pesanan Online
   getPesananOnline: async () => {
