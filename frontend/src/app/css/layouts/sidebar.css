@@ -1,101 +1,200 @@
 /* ============================================
    Sidebar Override — Sumber Rejeki
-   Target: tailwind-sidebar / shadcn sidebar
-   ============================================ */
+============================================ */
 
-/* --------------------------------------------------
-   BADGE
--------------------------------------------------- */
-[data-slot='badge'] {
-  font-size: x-small;
+/* Badge */
+[data-slot="badge"] {
+  font-size: 10px;
 }
 
-/* --------------------------------------------------
-   EXPANDED SIDEBAR — button full width dengan teks
-   Pastikan tidak kena efek circle dari collapsed
--------------------------------------------------- */
-[data-slot='sidebar-menu-button'] {
-  transition: all 0.2s ease-in-out;
-  border-radius: 0.75rem;
-  /* rounded-xl */
+/* ============================================
+   Expanded Sidebar
+============================================ */
+
+[data-slot="sidebar-menu-button"] {
   width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
-  align-items: center;
-  padding: 0.5rem 0.75rem;
+  gap: 12px;
+
+  border-radius: 14px;
+
+  transition: all .25s ease;
+
+  color: hsl(var(--foreground));
 }
 
-[data-slot='sidebar-menu-button']:hover {
-  background-color: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
+[data-slot="sidebar-menu-button"]:hover {
+  background: #EFF6FF;
+  color: #2563EB;
 }
 
-/* --------------------------------------------------
-   COLLAPSED / MINIMIZED SIDEBAR
-   Hanya berlaku untuk item di dalam .minimized-sidebar-item
--------------------------------------------------- */
+/* ============================================
+   Collapsed Sidebar
+============================================ */
 
-/* Container tiap nav item saat collapsed */
 .minimized-sidebar-item {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  margin: 0 auto;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+
+  margin: 8px 0;
+
+  position: relative;
 }
 
-/* Button di dalam collapsed item */
 .minimized-sidebar-item [data-slot="sidebar-menu-button"] {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+
+  width: 44px;
+  height: 44px;
+
+  min-width: 44px;
+  min-height: 44px;
+
   padding: 0;
-  margin: 0 auto;
-  border-radius: 0.75rem;
-  /* rounded-xl, bukan full circle */
+
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: center;
-  justify-content: center;
+
+  border-radius: 14px;
+
+  background: transparent;
+
   color: hsl(var(--muted-foreground));
-  background-color: transparent;
+
+  transition:
+    background-color .25s ease,
+    color .25s ease,
+    transform .2s ease,
+    box-shadow .25s ease;
 }
 
-/* Hover state collapsed item — ada feedback visual */
+/* Hover */
+
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover {
-  background-color: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
+
+  background: #EFF6FF;
+
+  color: #2563EB;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 10px 25px rgba(37, 99, 235, .12);
 }
 
-/* Active state collapsed item */
-.minimized-sidebar-item.active [data-slot="sidebar-menu-button"],
+/* Active */
+
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"],
-.minimized-sidebar-item [data-slot="sidebar-menu-button"].active {
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+
+.minimized-sidebar-item.active [data-slot="sidebar-menu-button"] {
+
+  background: #DBEAFE;
+
+  color: #2563EB;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(37, 99, 235, .08);
 }
 
-/* Active state hover — sedikit lebih gelap */
-.minimized-sidebar-item.active [data-slot="sidebar-menu-button"]:hover,
+/* Active Hover */
+
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]:hover {
-  background-color: hsl(var(--primary) / 0.9);
-  color: hsl(var(--primary-foreground));
+
+  background: #BFDBFE;
 }
 
-/* Icon size konsisten di collapsed */
-.minimized-sidebar-item [data-slot="sidebar-menu-button"] svg {
-  width: 20px;
-  height: 20px;
+/* Left Indicator */
+
+.minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]::before {
+
+  content: "";
+
+  position: absolute;
+
+  left: -10px;
+
+  width: 4px;
+  height: 24px;
+
+  border-radius: 999px;
+
+  background: #2563EB;
+}
+
+/* Icon */
+
+.minimized-sidebar-item svg {
+
+  width: 21px;
+  height: 21px;
+
   flex-shrink: 0;
+
+  transition: .25s;
 }
 
-/* --------------------------------------------------
-   DISABLE hover bawaan library di collapsed
-   (hanya di dalam collapsible, bukan expanded)
--------------------------------------------------- */
-[data-slot='collapsible'] [data-slot='sidebar-menu-item'] [data-slot='sidebar-menu-button']:hover {
-  background-color: transparent;
+/* Hover Icon */
+
+.minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover svg {
+
+  transform: scale(1.08);
+}
+
+/* ============================================
+   Sidebar Container
+============================================ */
+
+[data-slot="sidebar"] {
+
+  background:
+    linear-gradient(180deg,
+      #FFFFFF 0%,
+      #F8FBFF 100%);
+
+  border-right: 1px solid #EEF2F7;
+}
+
+/* Menu Spacing */
+
+[data-slot="sidebar-menu"] {
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+/* Disable default hover */
+
+[data-slot="collapsible"] [data-slot="sidebar-menu-item"] [data-slot="sidebar-menu-button"]:hover {
+
+  background: inherit;
+}
+
+.sidebar-logo-mini {
+  width: 44px;
+  height: 44px;
+
+  border-radius: 14px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(135deg,
+      #3B82F6,
+      #2563EB);
+
+  color: white;
+
+  font-weight: 700;
+  font-size: 18px;
+
+  box-shadow:
+    0 12px 30px rgba(37, 99, 235, .25);
 }

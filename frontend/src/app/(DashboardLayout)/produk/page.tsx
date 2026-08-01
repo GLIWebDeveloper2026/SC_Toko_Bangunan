@@ -28,14 +28,15 @@ export default function ProdukPage() {
     is_custom_mix: false,
   });
 
-  const { data: produkList = [], isLoading } = useQuery({
+  const { data: produkListRaw = [], isLoading } = useQuery({
     queryKey: ['produk', search, kategoriFilter],
-    queryFn: async () => {
-      const res = await api.get('/api/produk', {
-        params: { search, kategori: kategoriFilter },
-      });
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getProduk(),
+  });
+
+  const produkList = produkListRaw.filter((p: any) => {
+    const matchesSearch = !search || p.nama.toLowerCase().includes(search.toLowerCase());
+    const matchesKategori = !kategoriFilter || p.kategori.toLowerCase() === kategoriFilter.toLowerCase();
+    return matchesSearch && matchesKategori;
   });
 
   const saveMutation = useMutation({

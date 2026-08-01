@@ -25,13 +25,14 @@ export default function PelangganPage() {
     kredit_limit: '',
   });
 
-  const { data: pelangganList = [], isLoading } = useQuery({
+  const { data: pelangganListRaw = [], isLoading } = useQuery({
     queryKey: ['pelanggan', search],
-    queryFn: async () => {
-      const res = await api.get('/api/pelanggan', { params: { search } });
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getPelanggan(),
   });
+
+  const pelangganList = pelangganListRaw.filter((p: any) =>
+    !search || p.nama.toLowerCase().includes(search.toLowerCase()) || p.telepon.includes(search)
+  );
 
   // Detailed query for selected customer
   const { data: customerDetail } = useQuery({

@@ -31,30 +31,21 @@ export default function ReturPage() {
     Array<{ id: string; produk_id: string; nama_produk: string; qty_diterima: number; kondisi: 'baik' | 'rusak' }>
   >([]);
 
-  // Fetch Returns
+  // Fetch Returns via mockService
   const { data: returList = [], isLoading } = useQuery({
     queryKey: ['retur'],
-    queryFn: async () => {
-      const res = await api.get('/api/retur');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getRetur(),
   });
 
-  // Fetch Products & Customers for dropdowns
+  // Fetch Products & Customers for dropdowns via mockService
   const { data: produkList = [] } = useQuery({
     queryKey: ['produk'],
-    queryFn: async () => {
-      const res = await api.get('/api/produk');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getProduk(),
   });
 
   const { data: pelangganList = [] } = useQuery({
     queryKey: ['pelanggan'],
-    queryFn: async () => {
-      const res = await api.get('/api/pelanggan');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getPelanggan(),
   });
 
   // Detail Retur Query

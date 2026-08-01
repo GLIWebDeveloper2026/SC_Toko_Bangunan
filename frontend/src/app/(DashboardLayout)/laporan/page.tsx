@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { mockService } from '@/lib/mockService';
 import { formatRupiah, formatNumber } from '@/lib/utils';
 import dynamic from 'next/dynamic';
 import { IconChartLine, IconBox, IconUsers, IconPrinter, IconDownload } from '@tabler/icons-react';
@@ -12,29 +13,20 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 export default function LaporanPage() {
   const [activeTab, setActiveTab] = useState<'penjualan' | 'stok' | 'pelanggan'>('penjualan');
 
-  // Fetch all necessary data
+  // Fetch all necessary data via mockService
   const { data: transaksiList = [] } = useQuery({
     queryKey: ['transaksi'],
-    queryFn: async () => {
-      const res = await api.get('/api/transaksi');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getTransaksi(),
   });
 
   const { data: produkList = [] } = useQuery({
     queryKey: ['produk'],
-    queryFn: async () => {
-      const res = await api.get('/api/produk');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getProduk(),
   });
 
   const { data: pelangganList = [] } = useQuery({
     queryKey: ['pelanggan'],
-    queryFn: async () => {
-      const res = await api.get('/api/pelanggan');
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getPelanggan(),
   });
 
   // Sales aggregates

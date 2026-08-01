@@ -14,13 +14,14 @@ export default function PesananOnlinePage() {
   const [selectedOrder, setSelectedOrder] = useState<PesananOnline | null>(null);
   const [showModal, setShowModal] = useState(false);
 
-  const { data: pesananList = [], isLoading } = useQuery({
+  const { data: pesananListRaw = [], isLoading } = useQuery({
     queryKey: ['pesanan', statusFilter],
-    queryFn: async () => {
-      const res = await api.get('/api/pesanan', { params: { status: statusFilter } });
-      return res.data || [];
-    },
+    queryFn: async () => mockService.getPesananOnline(),
   });
+
+  const pesananList = pesananListRaw.filter((p: any) =>
+    !statusFilter || p.status === statusFilter
+  );
 
   const { data: orderDetail } = useQuery({
     queryKey: ['pesananDetail', selectedOrder?.id],

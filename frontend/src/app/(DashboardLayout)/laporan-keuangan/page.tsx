@@ -1,8 +1,6 @@
 'use client';
 
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Icon } from '@iconify/react';
 import { useQuery } from '@tanstack/react-query';
 import { mockService } from '@/lib/mockService';
 import { formatRupiah } from '@/lib/utils';
@@ -15,10 +13,10 @@ export default function LaporanKeuanganPage() {
 
   const totalOmset = transaksiList.reduce((acc: number, item: any) => acc + (item.total || 0), 0);
   const totalLunas = transaksiList
-    .filter((t: any) => t.status_pembayaran === 'lunas')
+    .filter((t: any) => (t.status || t.status_pembayaran) === 'lunas')
     .reduce((acc: number, item: any) => acc + (item.total || 0), 0);
   const totalPiutang = transaksiList
-    .filter((t: any) => t.status_pembayaran === 'kredit')
+    .filter((t: any) => (t.status || t.status_pembayaran) === 'kredit')
     .reduce((acc: number, item: any) => acc + (item.sisa_bayar || item.total || 0), 0);
 
   return (
@@ -62,21 +60,24 @@ export default function LaporanKeuanganPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {transaksiList.map((t: any) => (
-                  <tr key={t.id} className="hover:bg-slate-50/50">
-                    <td className="py-3 px-4 font-mono font-medium text-slate-800">{t.kode_transaksi}</td>
-                    <td className="py-3 px-4">{new Date(t.created_at).toLocaleDateString('id-ID')}</td>
-                    <td className="py-3 px-4">{t.nama_pelanggan || 'Pelanggan Cash'}</td>
-                    <td className="py-3 px-4 text-right font-bold text-slate-800">{formatRupiah(t.total)}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                        t.status_pembayaran === 'lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {t.status_pembayaran.toUpperCase()}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {transaksiList.map((t: any) => {
+                  const statusStr = (t.status || t.status_pembayaran || 'LUNAS').toString();
+                  return (
+                    <tr key={t.id} className="hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-mono font-medium text-slate-800">{t.nomor || t.kode_transaksi || t.id}</td>
+                      <td className="py-3 px-4">{new Date(t.created_at || Date.now()).toLocaleDateString('id-ID')}</td>
+                      <td className="py-3 px-4">{t.pelanggan_nama || t.nama_pelanggan || 'Pelanggan Cash'}</td>
+                      <td className="py-3 px-4 text-right font-bold text-slate-800">{formatRupiah(t.total || 0)}</td>
+                      <td className="py-3 px-4 text-center">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          statusStr.toLowerCase() === 'lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                        }`}>
+                          {statusStr.toUpperCase()}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
