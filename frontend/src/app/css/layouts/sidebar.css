@@ -144,10 +144,6 @@
 ============================================ */
 
 [data-slot="sidebar"] {
-
-  background:
-    linear-gradient(180deg,
-[data-slot="sidebar"] {
   background: #FFFFFF;
   border-right: 1px solid #EEF2F7;
 }
