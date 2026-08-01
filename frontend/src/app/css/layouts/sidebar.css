@@ -81,11 +81,11 @@
   align-items: center;
   justify-content: center;
   border: 0 !important;
-  border-radius: 9999px !important;
+  border-radius: 16px !important;
   background: transparent !important;
   color: #64748B !important;
   box-shadow: none !important;
-  transition: all .2s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]>div:first-child,
@@ -96,20 +96,20 @@
   display: grid;
   flex: 0 0 24px;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: 14px;
   background: transparent;
   color: #64748B !important;
   opacity: 1 !important;
-  transition: all .2s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Hover - Hanya Ikon Menyala */
+/* Hover - Smooth scale & highlight */
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item:hover {
-  background: transparent !important;
+  background: rgba(14, 165, 233, 0.08) !important;
   color: #0284C7 !important;
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover>div:first-child,
@@ -117,7 +117,7 @@
 .minimized-sidebar-item:hover svg {
   background: transparent !important;
   color: #0284C7 !important;
-  filter: drop-shadow(0 0 5px rgba(2, 132, 199, 0.4));
+  filter: drop-shadow(0 2px 8px rgba(2, 132, 199, 0.3));
 }
 
 /* Active / Selected Fix */
@@ -125,7 +125,7 @@
 .minimized-sidebar-item.is-selected,
 .minimized-sidebar-item.is-selected [data-slot="sidebar-menu-button"],
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: transparent !important;
+  background: rgba(14, 165, 233, 0.12) !important;
   color: #0284C7 !important;
 }
 
@@ -134,13 +134,13 @@
 .minimized-sidebar-item.is-selected svg,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] svg {
-  background: #0284C7 !important;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
   color: #FFFFFF !important;
-  border-radius: 9999px !important;
+  border-radius: 12px !important;
   padding: 6px;
-  width: 38px !important;
-  height: 38px !important;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+  width: 40px !important;
+  height: 40px !important;
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
 }
 
 /* Icon */

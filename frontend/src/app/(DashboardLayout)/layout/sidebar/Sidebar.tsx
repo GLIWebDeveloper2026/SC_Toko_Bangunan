@@ -63,16 +63,16 @@ const renderSidebarItems = (
     const linkTarget = item.url?.startsWith('https') ? '_blank' : '_self'
 
     const itemClassNames = isCollapsed
-      ? `minimized-sidebar-item mt-1.5 transition-all duration-200 ${
+      ? `minimized-sidebar-item ${isSelected ? 'is-selected is-active' : ''} mt-1.5 transition-all duration-200 ${
           isSelected
-            ? 'is-selected !bg-transparent !text-sky-500 font-bold scale-110 drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]'
-            : '!bg-transparent !text-slate-600 dark:!text-slate-300 opacity-100 hover:!text-sky-500 hover:scale-110 transition-transform'
+            ? '!bg-transparent !text-sky-500 font-bold scale-110'
+            : '!bg-transparent text-slate-500 dark:text-slate-400 hover:!text-sky-500 hover:scale-110 transition-transform'
         }`
       : isSubItem
       ? `mt-0.5 text-link dark:text-darklink !hover:bg-transparent ${
           isSelected ? '!bg-transparent !text-sky-600 font-semibold' : ''
         } !px-2`
-      : `mt-1 px-3 py-2.5 text-slate-700 dark:text-slate-200 hover:bg-sky-50 hover:text-sky-600 !rounded-2xl transition-all duration-200 ${
+      : `mt-1 px-3 py-2.5 text-link dark:text-darklink hover:bg-sky-50 hover:text-sky-600 !rounded-2xl transition-all duration-200 ${
           isSelected ? '!bg-sky-500/15 !text-sky-600 font-semibold border border-sky-300/40 shadow-xs' : ''
         }`
 

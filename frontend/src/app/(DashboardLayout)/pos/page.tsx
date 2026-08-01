@@ -301,14 +301,16 @@ export default function POSPage() {
                 disabled={aiLoading}
                 className="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
               >
-                {aiLoading ? 'Thinking...' : '🤖 AI Search'}
+                <IconSearch className="w-4 h-4 text-white" />
+                <span>{aiLoading ? 'Thinking...' : 'AI Search'}</span>
               </button>
 
               <button
                 onClick={() => setShowRabModal(true)}
-                className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+                className="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
               >
-                🧮 AI RAB Proyek
+                <IconSearch className="w-4 h-4 text-white" />
+                <span>AI RAB Proyek</span>
               </button>
             </div>
           </div>
