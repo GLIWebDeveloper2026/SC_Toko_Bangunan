@@ -270,17 +270,18 @@ export default function POSPage() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-120px)] overflow-hidden">
-      {/* LEFT COLUMN: Product Catalog & Cart (8 cols) */}
-      <div className="lg:col-span-7 flex flex-col h-full space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[calc(100vh-140px)] pb-6">
+      {/* LEFT COLUMN: Product Catalog (8 cols) */}
+      <div className="lg:col-span-8 flex flex-col space-y-4">
         {/* Search Bar & AI Actions */}
-        <div className="bg-white dark:bg-gray-800 p-3 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2">
-          <div className="flex gap-2">
+        <div className="bg-white dark:bg-gray-800 p-3.5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-xs space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            {/* Input Search Text */}
             <div className="relative flex-1">
-              <IconSearch className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+              <IconSearch className="absolute left-3.5 top-3 w-4 h-4 text-gray-400" />
               <input
                 type="text"
-                placeholder="Cari kata awam pembeli (contoh: 'pipa leher angsa', 'semen cor')..."
+                placeholder="Cari produk semen, paku, cat, atau kata awam pembeli..."
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -289,27 +290,31 @@ export default function POSPage() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleAISmartSearch(searchTerm);
                 }}
-                className="w-full pl-10 pr-24 py-2.5 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm border-none focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-700/80 rounded-xl text-xs sm:text-sm border border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
               />
+            </div>
+
+            {/* AI Action Buttons */}
+            <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => handleAISmartSearch(searchTerm)}
                 disabled={aiLoading}
-                className="absolute right-1.5 top-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                className="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
               >
                 {aiLoading ? 'Thinking...' : '🤖 AI Search'}
               </button>
-            </div>
 
-            <button
-              onClick={() => setShowRabModal(true)}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
-            >
-              🧮 AI RAB Proyek
-            </button>
+              <button
+                onClick={() => setShowRabModal(true)}
+                className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+              >
+                🧮 AI RAB Proyek
+              </button>
+            </div>
           </div>
 
           {aiExplanation && (
-            <div className="p-2 bg-blue-50 dark:bg-gray-700/60 rounded-xl border border-blue-100 dark:border-gray-600 flex items-center justify-between text-xs text-blue-900 dark:text-blue-200">
+            <div className="p-2.5 bg-blue-50 dark:bg-gray-700/60 rounded-xl border border-blue-100 dark:border-gray-600 flex items-center justify-between text-xs text-blue-900 dark:text-blue-200">
               <span>💡 {aiExplanation}</span>
               <button
                 onClick={() => {
@@ -388,8 +393,8 @@ export default function POSPage() {
         </div>
       </div>
 
-      {/* RIGHT COLUMN: Customer, Cart Items & Payment (5 cols) */}
-      <div className="lg:col-span-5 flex flex-col h-full bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-4 overflow-hidden">
+      {/* RIGHT COLUMN: Customer, Cart Items & Payment (4 cols) */}
+      <div className="lg:col-span-4 flex flex-col bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-4">
         {/* Customer Selector */}
         <div className="relative mb-3">
           <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 p-2.5 rounded-xl border border-gray-200 dark:border-gray-600">
