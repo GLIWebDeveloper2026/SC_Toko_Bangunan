@@ -631,12 +631,47 @@ export default function POSPage() {
                   Nominal Tunai Diterima (Rp)
                 </label>
                 <input
-                  type="number"
-                  value={bayar}
-                  onChange={(e) => setBayar(parseFloat(e.target.value) || 0)}
-                  className="w-full p-2.5 text-base font-bold bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl outline-none"
-                  placeholder="0"
+                  type="text"
+                  inputMode="numeric"
+                  value={bayar === 0 ? '' : bayar.toLocaleString('id-ID')}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^\d]/g, '');
+                    setBayar(raw === '' ? 0 : parseInt(raw, 10));
+                  }}
+                  className="w-full p-3 text-xl font-bold bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
+                  placeholder="Masukkan nominal..."
                 />
+
+                {/* Quick-Pick Denomination Buttons */}
+                <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  {[5000, 10000, 20000, 50000, 100000, 150000, 200000].map((nominal) => (
+                    <button
+                      key={nominal}
+                      type="button"
+                      onClick={() => setBayar(bayar + nominal)}
+                      className="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 dark:bg-gray-700 dark:hover:bg-gray-600 text-blue-700 dark:text-blue-300 text-xs font-bold rounded-lg transition border border-blue-100 dark:border-gray-600"
+                    >
+                      +{nominal >= 1000 ? `${nominal / 1000}k` : nominal}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setBayar(getTotal())}
+                    className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold rounded-lg transition border border-emerald-200 dark:border-emerald-700"
+                  >
+                    Pas
+                  </button>
+                </div>
+                {/* Reset Button */}
+                {bayar > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setBayar(0)}
+                    className="mt-1.5 text-xs text-gray-400 hover:text-rose-500 transition underline"
+                  >
+                    Reset nominal
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between text-sm font-bold p-2 bg-emerald-50 rounded-xl text-emerald-800">

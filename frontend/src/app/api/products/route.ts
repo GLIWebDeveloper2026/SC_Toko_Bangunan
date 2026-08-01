@@ -73,19 +73,26 @@ export async function POST(req: Request) {
       });
     }
 
-    const skuCode = body.sku || `SKU-${Date.now().toString().slice(-6)}`;
-    const slugName = (body.nama || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
+    const skuCode = (body.sku || `SKU-${Date.now().toString().slice(-6)}`).slice(0, 45);
+    const slugName = ((body.nama || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now()).slice(0, 245);
+    const productName = (body.nama || 'Produk Baru').slice(0, 145);
+    
+    // Clean and trim image_url if not Base64 / ensure safety
+    const rawImageUrl = body.image_url || '';
+    const imageUrl = rawImageUrl.startsWith('data:image/') ? rawImageUrl : rawImageUrl.slice(0, 2000);
+
+    const payload = {
+      name: productName,
+      sku: skuCode,
+      slug: slugName,
+      category_id: category.id,
+      base_unit_id: unit.id,
+      product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
+      image_url: imageUrl,
+    };
 
     const newProduct = await prisma.products.create({
-      data: {
-        name: body.nama,
-        sku: skuCode,
-        slug: slugName,
-        category_id: category.id,
-        base_unit_id: unit.id,
-        product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
-        image_url: body.image_url || '',
-      },
+      data: payload,
     });
 
     return NextResponse.json({

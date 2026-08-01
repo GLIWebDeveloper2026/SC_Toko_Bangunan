@@ -9,10 +9,12 @@ import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IconPlus, IconSearch, IconEdit, IconX, IconUser, IconReceipt, IconEye, IconTrash } from '@tabler/icons-react';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function PelangganPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedPelanggan, setSelectedPelanggan] = useState<Pelanggan | null>(null);
@@ -41,6 +43,13 @@ export default function PelangganPage() {
 
   const pelangganList = (pelangganListRaw || []).filter((p: any) =>
     !search || p.nama.toLowerCase().includes(search.toLowerCase()) || p.telepon.includes(search)
+  );
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(pelangganList.length / ITEMS_PER_PAGE);
+  const paginatedPelangganList = pelangganList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
   );
 
   // Detailed query for selected customer
@@ -193,7 +202,7 @@ export default function PelangganPage() {
                   </td>
                 </tr>
               ) : (
-                pelangganList.map((cust: any) => {
+                paginatedPelangganList.map((cust: any) => {
                   const hutangNum = parseFloat(cust.saldo_hutang || '0');
                   return (
                     <tr key={cust.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
@@ -270,6 +279,13 @@ export default function PelangganPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={pelangganList.length}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </div>
 
       {/* Modal Form Pelanggan */}

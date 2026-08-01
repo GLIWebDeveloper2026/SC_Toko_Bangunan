@@ -25,8 +25,8 @@ model cache_locks {
 
 model categories {
   id               BigInt       @id @default(autoincrement())
-  name             String       @unique(map: "categories_name_unique") @db.VarChar(100)
-  slug             String       @unique(map: "categories_slug_unique") @db.VarChar(255)
+  name             String       @unique(map: "categories_name_unique") @db.VarChar(255)
+  slug             String       @unique(map: "categories_slug_unique") @db.VarChar(500)
   description      String?
   parent_id        BigInt?
   is_active        Boolean      @default(true)
@@ -335,10 +335,10 @@ model products {
   id                    BigInt                  @id @default(autoincrement())
   category_id           BigInt
   base_unit_id          BigInt
-  sku                   String                  @unique(map: "products_sku_unique") @db.VarChar(50)
+  sku                   String                  @unique(map: "products_sku_unique") @db.VarChar(150)
   barcode               String?                 @unique(map: "products_barcode_unique") @db.VarChar(100)
-  name                  String                  @db.VarChar(150)
-  slug                  String                  @unique(map: "products_slug_unique") @db.VarChar(255)
+  name                  String                  @db.VarChar(500)
+  slug                  String                  @unique(map: "products_slug_unique") @db.VarChar(500)
   aliases               Json?
   description           String?
   product_type          String                  @default("stocked") @db.VarChar(30)
@@ -347,7 +347,7 @@ model products {
   created_at            DateTime?               @db.Timestamp(0)
   updated_at            DateTime?               @db.Timestamp(0)
   deleted_at            DateTime?               @db.Timestamp(0)
-  image_url             String?                 @db.VarChar(2048)
+  image_url             String?                 @db.Text
   inventory_balances    inventory_balances?
   mix_order_ingredients mix_order_ingredients[]
   order_items           order_items[]
@@ -485,8 +485,8 @@ model stock_reservations {
 
 model units {
   id            BigInt          @id @default(autoincrement())
-  code          String          @unique(map: "units_code_unique") @db.VarChar(20)
-  name          String          @db.VarChar(50)
+  code          String          @unique(map: "units_code_unique") @db.VarChar(100)
+  name          String          @db.VarChar(150)
   abbreviation  String?         @db.VarChar(10)
   precision     Int             @default(2) @db.SmallInt
   is_active     Boolean         @default(true)
