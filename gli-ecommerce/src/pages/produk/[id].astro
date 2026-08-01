@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatRupiah, products } from '../../data/products';
+
+const product = products.find((item) => item.id === Astro.params.id);
+
+if (!product) {
+  return Astro.redirect('/produk');
+}
+---
+
+<BaseLayout title={`${product.name} — Detail Material Sumber Rejeki`}>
+  <div class="detail-page-wrapper">
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb detail-crumb" aria-label="Breadcrumb">
+      <a href="/">Beranda</a> <span>›</span>
+      <a href="/produk">Katalog Produk</a> <span>›</span>
+      <a href={`/produk?category=${encodeURIComponent(product.category)}`}>{product.category}</a> <span>›</span>
+      <span class="active-crumb">{product.name}</span>
+    </nav>
+
+    <a class="btn-back-link" href="/produk">← Kembali ke katalog</a>
+
+    <!-- MAIN PRODUCT DETAIL CARD -->
+    <div class="detail-main-layout">
+      <!-- LEFT: PRODUCT GALLERY & TRUST BADGES -->
+      <div class="gallery-side">
+        <div class="main-image-card">
+          <span class="category-pill-tag">{product.category}</span>
+          <span class="rating-badge-top">★ 4.9</span>
+          
+          <button type="button" class="gallery-arrow prev-arrow" aria-label="Gambar sebelumnya">‹</button>
+          <img src={product.image || '/images/products/s1.jpg'} alt={product.name} class="main-gallery-img" />
+          <button type="button" class="gallery-arrow next-arrow" aria-label="Gambar selanjutnya">›</button>
+        </div>
+
+        <!-- THUMBNAILS -->
+        <div class="thumbnails-row">
+          <button type="button" class="thumb-btn active">
+            <img src={product.image || '/images/products/s1.jpg'} alt="Thumb 1" />
+          </button>
+          <button type="button" class="thumb-btn">
+            <img src="/images/products/s2.jpg" alt="Thumb 2" />
+          </button>
+          <button type="button" class="thumb-btn">
+            <img src="/images/products/s5.jpg" alt="Thumb 3" />
+          </button>
+          <button type="button" class="thumb-btn">
+            <img src="/images/products/payment-complete.jpg" alt="Thumb 4" />
+          </button>
+        </div>
+
+        <!-- TRUST BADGES BAR -->
+        <div class="gallery-trust-badges">
+          <div class="t-badge">
+            <span class="t-icon">🛡️</span>
+            <span>100% Original SNI</span>
+          </div>
+          <div class="t-badge">
+            <span class="t-icon">🚚</span>
+            <span>Pengiriman Cepat</span>
+          </div>
+          <div class="t-badge">
+            <span class="t-icon">⭐</span>
+            <span>120+ Ulasan Positif</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: PRODUCT INFO & BUY ACTION -->
+      <div class="info-side">
+        <p class="kicker-brand">{product.category.toUpperCase()} · ORIGINAL DISTRIBUTOR</p>
+        <h1 class="detail-product-title">{product.name}</h1>
+
+        <div class="stock-pill-status">
+          <span class="green-dot"></span>
+          <span>{product.stockLabel}</span>
+        </div>
+
+        <div class="price-banner-box">
+          <span class="price-banner-label">HARGA SATUAN ECERAN</span>
+          <div class="price-banner-amount">
+            <strong>{formatRupiah(product.price)}</strong>
+            <small>/{product.unit}</small>
+          </div>
+          <p class="grosir-tip">💡 Harga grosir otomatis berlaku min. order 10 {product.unit}</p>
+        </div>
+
+        <p class="product-full-description">
+          {product.description} Kualitas terbaik dari distributor resmi dengan harga kompetitif.
+        </p>
+
+        <!-- SPECS 3-COLUMN BOX -->
+        <div class="specs-3-col">
+          <div class="spec-card">
+            <span class="spec-icon">👤</span>
+            <div>
+              <small>Satuan</small>
+              <strong>{product.unit}</strong>
+            </div>
+          </div>
+          <div class="spec-card">
+            <span class="spec-icon">🛡️</span>
+            <div>
+              <small>Garansi</small>
+              <strong>Pabrik Resmi</strong>
+            </div>
+          </div>
+          <div class="spec-card">
+            <span class="spec-icon">🕒</span>
+            <div>
+              <small>Estimasi Kirim</small>
+              <strong>1 Hari Kerja</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUANTITY & ADD TO CART -->
+        <div class="purchase-row">
+          <div class="quantity-counter">
+            <label for="quantity">Jumlah:</label>
+            <div class="counter-controls">
+              <button type="button" class="btn-qty" onclick="document.getElementById('quantity').stepDown()">-</button>
+              <input id="quantity" type="number" min="1" value="1" readonly />
+              <button type="button" class="btn-qty" onclick="document.getElementById('quantity').stepUp()">+</button>
+            </div>
+            <span class="unit-label">{product.unit}</span>
+          </div>
+
+          <button class="add-cart btn-cart-blue" data-product={JSON.stringify(product)}>
+            🛒 Tambah ke Keranjang
+          </button>
+        </div>
+
+        <p class="local-store-note">
+          🔒 Stok dan transaksi tercatat secara lokal di browser Anda. Layanan checkout & pengiriman langsung terhubung ke gudang Sumber Rejeki.
+        </p>
+      </div>
+    </div>
+
+    <!-- BOTTOM FEATURES BAR -->
+    <div class="bottom-features-bar detail-features">
+      <div class="feature-box">
+        <span class="f-icon">🚚</span>
+        <div>
+          <strong>Pengiriman Cepat</strong>
+          <small>Siap antar ke lokasi proyek Anda</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">🛡️</span>
+        <div>
+          <strong>Produk Original</strong>
+          <small>100% produk dari distributor resmi</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">💰</span>
+        <div>
+          <strong>Harga Kompetitif</strong>
+          <small>Dapatkan harga terbaik setiap hari</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">🎧</span>
+        <div>
+          <strong>Layanan Support</strong>
+          <small>Tim kami siap membantu 24/7</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRAND PARTNERS BAR -->
+    <div class="brand-partners-bar">
+      <div class="brand-partners-text">
+        <span class="bp-icon">🏛️</span>
+        <span>Dipercaya oleh ribuan kontraktor & mitra tukang</span>
+      </div>
+      <div class="brand-logos-row">
+        <span class="partner-tag">SEMEN GRESIK</span>
+        <span class="partner-tag">HOLCIM</span>
+        <span class="partner-tag">DULUX</span>
+        <span class="partner-tag">RUCIKA</span>
+        <span class="partner-tag">SUPREME CABLE</span>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+

@@ -36,7 +36,7 @@ export default function PelangganPage() {
         const res = await api.get('/customers');
         return res.data?.data || res.data || [];
       } catch (e) {
-        return await mockService.getPelanggan();
+        return [];
       }
     },
   });

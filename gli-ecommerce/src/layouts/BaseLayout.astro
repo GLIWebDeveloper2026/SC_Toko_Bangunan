@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Sumber Rejeki — Toko Bahan Bangunan Superstore' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Katalog Lengkap Bahan Bangunan Sumber Rejeki — Kirim Cepat, Kualitas Proyek, Harga Terjangkau." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/png" href="/assets/logo/logo.png" />
+    <link rel="apple-touch-icon" href="/assets/logo/logo.png" />
+    <!-- MIDTRANS SNAP JS SDK (PRODUCTION) -->
+    <script is:inline src="https://app.midtrans.com/snap/snap.js" data-client-key="Mid-client-RbaFD6gmcf4j7lJQ"></script>
+    <title>{title}</title>
+  </head>
+
+
+
+
+  <body>
+    <a class="skip-link" href="#konten">Lewati ke katalog</a>
+    <div class="top-announcement">
+      <span>🚚 <strong>GRATIS ONGKIR PROYEK</strong> untuk wilayah Jabodetabek min. belanja Rp 1 Juta!</span>
+    </div>
+    <header class="site-header">
+      <div class="site-header-container">
+        <a class="brand" href="/" aria-label="Sumber Rejeki, beranda">
+          <img src="/assets/logo/logo.png" alt="Sumber Rejeki Logo" class="brand-logo-img" />
+          <span>Sumber Rejeki<small>Material & Superstore Bangunan</small></span>
+        </a>
+        <nav aria-label="Navigasi utama">
+          <a href="/" class="nav-link">Beranda</a>
+          <a href="/produk" class="nav-link">Katalog Lengkap</a>
+          <div class="nav-dropdown">
+            <button type="button" class="nav-dropdown-btn">Kategori ▾</button>
+            <div class="nav-dropdown-menu">
+              <a href="/produk?category=Semen">🧱 Semen</a>
+              <a href="/produk?category=Paku">🔨 Paku & Perkakas</a>
+              <a href="/produk?category=Kabel">⚡ Kabel & Listrik</a>
+              <a href="/produk?category=Cat">🎨 Cat & Finishing</a>
+              <a href="/produk?category=Pipa">🚰 Perpipaan</a>
+            </div>
+          </div>
+          <a href="/#tentang" class="nav-link">Tentang Kami</a>
+          <a href="https://wa.me/6281234567890" target="_blank" class="nav-link">Kontak</a>
+          <a href="#keranjang" class="nav-cart-btn">
+            🛒 Keranjang <span data-cart-count>0</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+
+    <main id="konten"><slot /></main>
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="/assets/logo/logo.png" alt="Sumber Rejeki Logo" class="brand-logo-img-sm" />
+          <strong>Sumber Rejeki Store</strong>
+        </div>
+        <p>Solusi material & bahan bangunan terpercaya untuk kontraktor, tukang, dan pemilik rumah.</p>
+      </div>
+      <div class="footer-copy">
+        <span>© {new Date().getFullYear()} Sumber Rejeki. Hak Cipta Dilindungi.</span>
+      </div>
+    </footer>
+    <script is:inline src="/scripts/cart.js"></script>
+  </body>
+</html>
+
+

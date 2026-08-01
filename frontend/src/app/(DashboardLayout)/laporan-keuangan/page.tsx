@@ -7,10 +7,12 @@ import api from '@/lib/api';
 import { formatRupiah } from '@/lib/utils';
 import { toast } from 'sonner';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function LaporanKeuanganPage() {
   const [aiSummary, setAiSummary] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: transaksiList = [], isLoading } = useQuery({
     queryKey: ['transaksi'],
@@ -27,6 +29,13 @@ export default function LaporanKeuanganPage() {
   const totalPiutang = transaksiList
     .filter((t: any) => (t.status || t.status_pembayaran) === 'kredit')
     .reduce((acc: number, item: any) => acc + (item.sisa_bayar || item.total || 0), 0);
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(transaksiList.length / ITEMS_PER_PAGE);
+  const paginatedTransaksiList = transaksiList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const handleGenerateAISummary = async () => {
     setAiLoading(true);
@@ -120,7 +129,7 @@ export default function LaporanKeuanganPage() {
                 </tr>
               </thead>
               <tbody>
-                {transaksiList.map((t: any) => (
+                {paginatedTransaksiList.map((t: any) => (
                   <tr key={t.id} className="border-b hover:bg-slate-50">
                     <td className="py-3 px-4 font-bold text-slate-800">{t.kode_transaksi || t.nomor}</td>
                     <td className="py-3 px-4 text-slate-500">{t.created_at || t.tanggal || 'Hari Ini'}</td>
@@ -143,6 +152,13 @@ export default function LaporanKeuanganPage() {
             </table>
           </div>
         )}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={transaksiList.length}
+          itemsPerPage={10}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </Card>
     </div>
   );

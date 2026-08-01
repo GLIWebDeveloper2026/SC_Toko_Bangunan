@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -7,8 +8,10 @@ import { Icon } from '@iconify/react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function LaporanStokPage() {
+  const [currentPage, setCurrentPage] = useState(1);
   const { data: produkList = [], isLoading } = useQuery({
     queryKey: ['produk'],
     queryFn: async () => {
@@ -18,6 +21,13 @@ export default function LaporanStokPage() {
   });
 
   const lowStock = produkList.filter((p: any) => p.stok <= p.min_stok);
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(produkList.length / ITEMS_PER_PAGE);
+  const paginatedProdukList = produkList.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <div className="space-y-6">
@@ -66,7 +76,7 @@ export default function LaporanStokPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {produkList.map((p: any) => {
+                {paginatedProdukList.map((p: any) => {
                   const isLow = p.stok <= p.min_stok;
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/50">
@@ -88,6 +98,13 @@ export default function LaporanStokPage() {
             </table>
           </div>
         )}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={produkList.length}
+          itemsPerPage={10}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </Card>
     </div>
   );

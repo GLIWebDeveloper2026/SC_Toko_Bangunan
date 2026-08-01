@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categories, formatRupiah, products } from '../../data/products';
+
+const query = Astro.url.searchParams.get('q')?.trim().toLowerCase() ?? '';
+const activeCategory = Astro.url.searchParams.get('category') ?? 'Semua';
+
+const visibleProducts = products.filter((product) => {
+  const matchesQuery = !query || `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(query);
+  const matchesCategory = activeCategory === 'Semua' || product.category === activeCategory;
+  return matchesQuery && matchesCategory;
+});
+---
+
+<BaseLayout title="Katalog Produk — Sumber Rejeki">
+  <div class="catalog-page-wrapper">
+    <!-- BREADCRUMB & HEADER -->
+    <div class="catalog-top-bar">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">🏠 Beranda</a> <span>›</span> <span class="active-crumb">Katalog Produk</span>
+      </nav>
+
+      <div class="catalog-title-row">
+        <div class="title-left">
+          <h1>Temukan kebutuhan <br/><span class="text-highlight">proyek Anda</span></h1>
+          <p class="subtitle">Cari ribuan material bangunan berkualitas dari distributor resmi.</p>
+        </div>
+
+        <div class="search-popular-wrapper">
+          <form class="search-box-main" action="/produk" method="get">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="catalog-search" name="q" type="search" value={query} placeholder="Cari semen, paku, cat, kabel..." />
+            {activeCategory !== 'Semua' && <input type="hidden" name="category" value={activeCategory} />}
+            <button type="submit" class="btn-search">Cari</button>
+          </form>
+
+          <div class="popular-keywords">
+            <span class="pop-label">Popular:</span>
+            <a href="/produk?q=Semen" class="pop-tag">Semen</a>
+            <a href="/produk?q=Besi+Beton" class="pop-tag">Besi Beton</a>
+            <a href="/produk?q=Kabel+NYM" class="pop-tag">Kabel NYM</a>
+            <a href="/produk?q=Cat+Tembok" class="pop-tag">Cat Tembok</a>
+            <a href="/produk?q=Pipa+PVC" class="pop-tag">Pipa PVC</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CATALOG CONTENT WITH SIDEBAR -->
+    <div class="catalog-content-layout">
+      <!-- SIDEBAR FILTER -->
+      <aside class="sidebar-filter">
+        <div class="filter-header">
+          <h3>Filter Produk</h3>
+          <span class="filter-icon">⚙️</span>
+        </div>
+
+        <div class="filter-group">
+          <h4>Kategori</h4>
+          <div class="category-checkboxes">
+            {categories.map((category) => (
+              <a class:list={['checkbox-item', { checked: category === activeCategory }]} href={`/produk?${new URLSearchParams({ ...(query ? { q: query } : {}), ...(category !== 'Semua' ? { category } : {}) })}`}>
+                <span class="custom-check">{category === activeCategory ? '✓' : ''}</span>
+                <span class="cat-label-text">{category}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Rentang Harga</h4>
+          <div class="price-range-slider">
+            <div class="slider-track"></div>
+            <div class="price-labels">
+              <span>Rp 0</span>
+              <span>Rp 1.000.000+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Brand</h4>
+          <select class="brand-select" aria-label="Pilih Brand">
+            <option>Semua Brand</option>
+            <option>Semen Gresik</option>
+            <option>Holcim</option>
+            <option>Dulux</option>
+            <option>Rucika</option>
+          </select>
+        </div>
+      </aside>
+
+      <!-- PRODUCTS RESULT GRID -->
+      <main class="products-result-main">
+        <div class="result-top-info">
+          <div class="active-filters">
+            <span>{activeCategory}</span>
+            <strong>{visibleProducts.length} produk ditemukan</strong>
+          </div>
+
+          <div class="sort-dropdown">
+            <label for="sort">Urutkan:</label>
+            <select id="sort">
+              <option>Terbaru</option>
+              <option>Harga Termurah</option>
+              <option>Harga Termahal</option>
+            </select>
+          </div>
+        </div>
+
+        {visibleProducts.length ? (
+          <div class="product-grid-catalog">
+            {visibleProducts.map((product) => (
+              <article class={`product-card tone-${product.tone}`}>
+                <a class="product-visual" href={`/produk/${product.id}`} aria-label={`Lihat ${product.name}`}>
+                  <div class="visual-badge">
+                    <span>{product.category}</span>
+                    <span class="rating-badge">★ 4.9</span>
+                  </div>
+                  <div class="product-img-wrapper">
+                    <img src={product.image || '/images/products/s1.jpg'} alt={product.name} class="product-real-img" />
+                  </div>
+                </a>
+                <div class="product-copy">
+                  <p class="product-category">{product.category}</p>
+                  <h3><a href={`/produk/${product.id}`}>{product.name}</a></h3>
+                  <p class="stock-badge">Tersedia ({product.stockLabel})</p>
+                  <div class="card-price-row">
+                    <strong>{formatRupiah(product.price)}</strong>
+                    <small>/{product.unit}</small>
+                  </div>
+                  <div class="card-buttons-dual">
+                    <a href={`/produk/${product.id}`} class="btn-detail-outline">👁️ Detail</a>
+                    <button class="add-cart btn-add-solid" data-product={JSON.stringify(product)}>🛒 Tambah</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <span class="empty-icon">📦</span>
+            <h2>Produk Belum Tersedia</h2>
+            <p>Belum ada produk di kategori ini. Silakan tambah produk baru di Dashboard Admin.</p>
+            <a href="/produk" class="btn-reset">Tampilkan Semua Produk</a>
+          </div>
+        )}
+      </main>
+    </div>
+
+    <!-- BOTTOM FEATURES BAR -->
+    <div class="bottom-features-bar">
+      <div class="feature-box">
+        <span class="f-icon">🚚</span>
+        <div>
+          <strong>Pengiriman Cepat</strong>
+          <small>Siap antar ke lokasi proyek Anda</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">🛡️</span>
+        <div>
+          <strong>Produk Original</strong>
+          <small>100% produk dari distributor resmi</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">💰</span>
+        <div>
+          <strong>Harga Kompetitif</strong>
+          <small>Dapatkan harga terbaik setiap hari</small>
+        </div>
+      </div>
+      <div class="feature-box">
+        <span class="f-icon">🎧</span>
+        <div>
+          <strong>Layanan Support</strong>
+          <small>Tim kami siap membantu 24/7</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

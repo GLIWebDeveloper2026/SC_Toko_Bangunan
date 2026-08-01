@@ -6,13 +6,22 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { IconUserPlus, IconShieldCheck, IconUserCheck, IconKey } from '@tabler/icons-react';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
+import Pagination from '@/components/ui/pagination';
 
 export default function PenggunaPage() {
+  const [currentPage, setCurrentPage] = useState(1);
   const [users, setUsers] = useState([
     { id: 1, nama: 'Pak Darto', username: 'darto_owner', role: 'Pemilik Toko (Admin)', status: 'Aktif' },
     { id: 2, nama: 'Budi Santoso', username: 'budi_kasir', role: 'Kasir POS', status: 'Aktif' },
     { id: 3, nama: 'Siti Rahma', username: 'siti_gudang', role: 'Admin Stok & Retur', status: 'Aktif' },
   ]);
+
+  const ITEMS_PER_PAGE = 10;
+  const totalPages = Math.ceil(users.length / ITEMS_PER_PAGE);
+  const paginatedUsers = users.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -40,7 +49,7 @@ export default function PenggunaPage() {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {users.map((u) => (
+              {paginatedUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-slate-50/50">
                   <td className="py-3 px-4 font-bold text-slate-800">{u.nama}</td>
                   <td className="py-3 px-4 font-mono">{u.username}</td>
@@ -59,6 +68,13 @@ export default function PenggunaPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={users.length}
+          itemsPerPage={10}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </Card>
     </div>
   );

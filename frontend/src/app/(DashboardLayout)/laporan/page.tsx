@@ -25,7 +25,7 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 export default function LaporanPage() {
   const [activeTab, setActiveTab] = useState<'penjualan' | 'stok' | 'pelanggan'>('penjualan');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
 
   // Fetch all necessary data via API
   const { data: transaksiList = [] } = useQuery({
