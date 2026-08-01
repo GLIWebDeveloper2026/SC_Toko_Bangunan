@@ -17,6 +17,15 @@ export async function GET() {
 
     const mapped = products.map((p: any) => {
       const isMix = p.product_type === 'custom_mix' || p.product_type === 'raw_material';
+      let extraData: any = {};
+      if (p.aliases) {
+        try {
+          extraData = typeof p.aliases === 'string' ? JSON.parse(p.aliases) : p.aliases;
+        } catch (e) {
+          extraData = {};
+        }
+      }
+
       return {
         id: p.id.toString(),
         kode_sku: p.sku || `SKU-${p.id}`,
@@ -26,11 +35,14 @@ export async function GET() {
         satuan_jual: [p.units?.name || 'kaleng'],
         stok: p.inventory_balances?.on_hand_base_qty ? Number(p.inventory_balances.on_hand_base_qty) : (isMix ? 0 : 50),
         min_stok: 10,
-        harga_eceran: 75000,
-        harga_grosir: 68000,
+        harga_eceran: extraData.harga_eceran !== undefined ? extraData.harga_eceran : 75000,
+        harga_grosir: extraData.harga_grosir !== undefined ? extraData.harga_grosir : 68000,
+        harga_eceran_per_unit: extraData.harga_eceran_per_unit || 0,
+        harga_grosir_per_unit: extraData.harga_grosir_per_unit || 0,
         min_qty_grosir: 10,
         image_url: p.image_url || '',
         is_custom_mix: isMix,
+        variasi: extraData.variasi || [],
       };
     });
 
@@ -81,6 +93,14 @@ export async function POST(req: Request) {
     const rawImageUrl = body.image_url || '';
     const imageUrl = rawImageUrl.startsWith('data:image/') ? rawImageUrl : rawImageUrl.slice(0, 2000);
 
+    const extraData = {
+      variasi: body.variasi || [],
+      harga_eceran: parseFloat(body.harga_eceran || '0'),
+      harga_grosir: parseFloat(body.harga_grosir || '0'),
+      harga_eceran_per_unit: parseFloat(body.harga_eceran_per_unit || '0'),
+      harga_grosir_per_unit: parseFloat(body.harga_grosir_per_unit || '0'),
+    };
+
     const payload = {
       name: productName,
       sku: skuCode,
@@ -89,10 +109,19 @@ export async function POST(req: Request) {
       base_unit_id: unit.id,
       product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
       image_url: imageUrl,
+      aliases: extraData,
     };
 
     const newProduct = await prisma.products.create({
       data: payload,
+    });
+
+    // Create inventory balance
+    await prisma.inventory_balances.create({
+      data: {
+        product_id: newProduct.id,
+        on_hand_base_qty: parseFloat(body.stok || '0'),
+      },
     });
 
     return NextResponse.json({
@@ -103,10 +132,13 @@ export async function POST(req: Request) {
       satuan_beli: unit.name,
       satuan_jual: [unit.name],
       stok: parseFloat(body.stok || '0'),
-      harga_eceran: parseFloat(body.harga_eceran || '0'),
-      harga_grosir: parseFloat(body.harga_grosir || '0'),
+      harga_eceran: extraData.harga_eceran,
+      harga_grosir: extraData.harga_grosir,
+      harga_eceran_per_unit: extraData.harga_eceran_per_unit,
+      harga_grosir_per_unit: extraData.harga_grosir_per_unit,
       image_url: newProduct.image_url || '',
       is_custom_mix: body.is_custom_mix || false,
+      variasi: extraData.variasi,
     });
   } catch (error: any) {
     console.error('Prisma products POST error:', error);

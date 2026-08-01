@@ -29,35 +29,7 @@ export async function GET() {
       return NextResponse.json(mapped);
     }
 
-    // Fallback Mock Returns
-    return NextResponse.json([
-      {
-        id: 'rtr-001',
-        kode_retur: 'RTR-20260801-001',
-        kode_transaksi: 'ORD/20260801/0001',
-        tanggal: '2026-08-01',
-        pelanggan_nama: 'Pak Wowo (PT Bangun Jaya)',
-        alasan: 'Semen Kemasan Bocor / Basah',
-        status: 'disetujui',
-        total_refund: 136000,
-        items: [
-          { produk_nama: 'Semen Tiga Roda 50kg', qty: 2, satuan: 'sak', kondisi: 'rusak', harga: 68000 },
-        ],
-      },
-      {
-        id: 'rtr-002',
-        kode_retur: 'RTR-20260731-002',
-        kode_transaksi: 'ORD/20260731/0088',
-        tanggal: '2026-07-31',
-        pelanggan_nama: 'Pak Darto Sutarman',
-        alasan: 'Salah Ukuran Sambungan Pipa',
-        status: 'proses',
-        total_refund: 64000,
-        items: [
-          { produk_nama: 'Pipa PVC Wavin 1/2"', qty: 2, satuan: 'batang', kondisi: 'baik', harga: 32000 },
-        ],
-      },
-    ]);
+    return NextResponse.json([]);
   } catch (error: any) {
     console.error('Prisma returns GET error:', error);
     return NextResponse.json([]);

@@ -13,11 +13,9 @@ import {
   IconMinus,
   IconTrash,
   IconUser,
-  IconCheck,
   IconPaint,
   IconReceipt,
   IconX,
-  IconPrinter,
   IconBox,
 } from '@tabler/icons-react';
 import BreadcrumbComp from '@/app/(DashboardLayout)/layout/shared/breadcrumb/BreadcrumbComp';
@@ -32,6 +30,12 @@ export default function POSPage() {
   const [selectedCatProduct, setSelectedCatProduct] = useState<Produk | null>(null);
   const [catQtyInput, setCatQtyInput] = useState(1);
   const [selectedResepId, setSelectedResepId] = useState('');
+
+  const [selectedVariations, setSelectedVariations] = useState<{ [varId: string]: { checked: boolean; qty: number } }>({});
+  const [mixInputMode, setMixInputMode] = useState<'preset' | 'manual'>('preset');
+  const [activeColorName, setActiveColorName] = useState('');
+  const [activeColorHex, setActiveColorHex] = useState('#000000');
+  const [activeColorPrice, setActiveColorPrice] = useState(0);
 
   const {
     cart,
@@ -134,7 +138,7 @@ export default function POSPage() {
         const res = await api.get('/products');
         return res.data?.data || res.data || [];
       } catch (e) {
-        return await mockService.getProduk();
+        return [];
       }
     },
   });
@@ -159,7 +163,7 @@ export default function POSPage() {
         const res = await api.get('/customers');
         return res.data?.data || res.data || [];
       } catch (e) {
-        return await mockService.getPelanggan();
+        return [];
       }
     },
   });
@@ -210,13 +214,26 @@ export default function POSPage() {
 
   // Handle Product Click
   const handleSelectProduct = (prod: Produk) => {
-    if (prod.is_custom_mix) {
+    if (prod.is_custom_mix || (prod.variasi && prod.variasi.length > 0)) {
       setSelectedCatProduct(prod);
-      // Auto select first recipe if available
+      // Initialize variations state
+      const initialVars: { [varId: string]: { checked: boolean; qty: number } } = {};
+      if (prod.variasi && prod.variasi.length > 0) {
+        prod.variasi.forEach((v) => {
+          initialVars[v.id] = { checked: false, qty: 1 };
+        });
+        // Check the first one by default
+        initialVars[prod.variasi[0].id] = { checked: true, qty: 1 };
+      }
+      setSelectedVariations(initialVars);
+      setMixInputMode(prod.is_custom_mix ? 'manual' : 'preset');
+      setCatQtyInput(1);
+      
       const matchingResep = resepList.find((r: any) => r.produk_id === prod.id) || resepList[0];
       if (matchingResep) {
         setSelectedResepId(matchingResep.id);
       }
+      
       setShowCatModal(true);
     } else {
       addToCart(prod);
@@ -226,27 +243,44 @@ export default function POSPage() {
 
   // Add Custom Paint Mix to Cart
   const handleAddCustomPaintToCart = () => {
-    if (!selectedCatProduct || !selectedResepId || !paintCalculation) return;
+    if (!selectedCatProduct) return;
 
-    if (!paintCalculation.dapat_dibuat) {
-      toast.error('Stok bahan cat tidak mencukupi untuk membuat oplosan ini!');
-      return;
+    if (mixInputMode === 'preset') {
+      const checkedEntries = Object.entries(selectedVariations).filter(([_, val]) => val.checked);
+      if (checkedEntries.length === 0) {
+        toast.error('Pilih setidaknya satu variasi warna');
+        return;
+      }
+
+      checkedEntries.forEach(([varId, val]) => {
+        const v = selectedCatProduct.variasi?.find((item) => item.id === varId);
+        if (v) {
+          addToCart(selectedCatProduct, {
+            variation_id: v.id,
+            nama_warna: v.nama_warna,
+            qty: val.qty,
+          });
+        }
+      });
+
+      toast.success('Variasi produk berhasil ditambahkan ke keranjang');
+      setShowCatModal(false);
+      setSelectedCatProduct(null);
+    } else {
+      if (!selectedResepId || !paintCalculation) return;
+      const resepObj = resepList.find((r: any) => r.id === selectedResepId);
+      const namaWarna = resepObj?.nama_warna || 'Custom Oplosan';
+
+      addToCart(selectedCatProduct, {
+        resep_id: selectedResepId,
+        nama_warna: namaWarna,
+        qty: catQtyInput,
+      });
+
+      toast.success(`Cat Custom ${namaWarna} ditambahkan`);
+      setShowCatModal(false);
+      setSelectedCatProduct(null);
     }
-
-    addToCart(selectedCatProduct, {
-      resep_id: selectedResepId,
-      nama_warna: paintCalculation.nama_warna,
-      resep: paintCalculation.bahan.map((b: any) => ({
-        produk_id: b.produk_id,
-        nama: b.nama_bahan,
-        qty: b.qty_dibutuhkan,
-        satuan: b.satuan,
-      })),
-    });
-
-    toast.success(`Cat Custom ${paintCalculation.nama_warna} ditambahkan`);
-    setShowCatModal(false);
-    setSelectedCatProduct(null);
   };
 
   const handleProcessCheckout = (paymentStatus: 'lunas' | 'kredit') => {
@@ -699,14 +733,13 @@ export default function POSPage() {
         </div>
       )}
 
-      {/* MODAL 2: Cat Oplosan Selection */}
+      {/* MODAL 2: Cat Oplosan / Variasi Selection */}
       {showCatModal && selectedCatProduct && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-gray-800 w-full max-w-lg p-6 rounded-2xl shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-base font-bold flex items-center gap-2">
-                <IconPaint className="w-5 h-5 text-blue-600" />
-                Form Oplos Cat Custom: {selectedCatProduct.nama}
+                Pilih Variasi / Kustomisasi: {selectedCatProduct.nama}
               </h3>
               <button onClick={() => setShowCatModal(false)}>
                 <IconX className="w-5 h-5 text-gray-400" />
@@ -714,58 +747,115 @@ export default function POSPage() {
             </div>
 
             <div className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  Pilih Resep Warna
-                </label>
-                <select
-                  value={selectedResepId}
-                  onChange={(e) => setSelectedResepId(e.target.value)}
-                  className="w-full p-2.5 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl"
-                >
-                  <option value="">-- Pilih Resep Warna --</option>
-                  {resepList.map((r: any) => (
-                    <option key={r.id} value={r.id}>
-                      {r.nama_warna} ({r.nama_produk || 'Umum'})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {mixInputMode === 'preset' ? (
+                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                  <span className="text-xs font-bold text-gray-700 dark:text-gray-300 block">Pilih Variasi & Jumlah:</span>
+                  {(selectedCatProduct.variasi || []).map((v: any) => {
+                    const isChecked = !!selectedVariations[v.id]?.checked;
+                    const valQty = selectedVariations[v.id]?.qty || 1;
 
-              <div>
-                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">Jumlah Output (kg)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={catQtyInput}
-                  onChange={(e) => setCatQtyInput(parseFloat(e.target.value) || 1)}
-                  className="w-full p-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl"
-                />
-              </div>
+                    return (
+                      <div
+                        key={v.id}
+                        className={`flex items-center justify-between p-3 rounded-xl border transition ${
+                          isChecked
+                            ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-900/10'
+                            : 'border-gray-200 dark:border-gray-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              setSelectedVariations((prev) => ({
+                                ...prev,
+                                [v.id]: { ...prev[v.id], checked: e.target.checked },
+                              }));
+                            }}
+                            className="w-4 h-4 text-blue-600 rounded cursor-pointer"
+                          />
+                          <div>
+                            <span className="text-xs font-bold text-gray-900 dark:text-white block">{v.nama_warna}</span>
+                            <span className="text-[10px] text-gray-400">Stok: {v.stok_warna ?? v.stok ?? 0}</span>
+                          </div>
+                        </div>
 
-              {/* Ingredients breakdown preview */}
-              {paintCalculation && (
-                <div className="p-3 bg-blue-50 dark:bg-gray-700/50 rounded-xl border border-blue-100 space-y-2">
-                  <h4 className="text-xs font-bold text-blue-900 dark:text-blue-200">
-                    Kebutuhan Bahan Oplosan:
-                  </h4>
-                  <div className="space-y-1 text-xs">
-                    {paintCalculation.bahan.map((b: any, idx: number) => (
-                      <div key={idx} className="flex justify-between items-center text-[11px]">
-                        <span>• {b.nama_bahan}</span>
-                        <span className={b.cukup ? 'text-gray-700 font-bold' : 'text-rose-600 font-bold'}>
-                          {b.qty_dibutuhkan} {b.satuan} (Tersedia: {b.stok_tersedia})
-                        </span>
+                        {isChecked && (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              min="1"
+                              value={valQty}
+                              onChange={(e) => {
+                                const newQ = parseFloat(e.target.value) || 1;
+                                setSelectedVariations((prev) => ({
+                                  ...prev,
+                                  [v.id]: { ...prev[v.id], qty: Math.max(1, newQ) },
+                                }));
+                              }}
+                              className="w-16 p-1.5 text-center text-xs font-bold bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:ring-1 focus:ring-blue-500"
+                            />
+                            <span className="text-xs font-bold text-gray-500">
+                              {selectedCatProduct.satuan_beli || selectedCatProduct.satuan_jual?.[0] || 'unit'}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    ))}
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
+                      Pilih Resep Warna
+                    </label>
+                    <select
+                      value={selectedResepId}
+                      onChange={(e) => setSelectedResepId(e.target.value)}
+                      className="w-full p-2.5 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl"
+                    >
+                      <option value="">-- Pilih Resep Warna --</option>
+                      {resepList.map((r: any) => (
+                        <option key={r.id} value={r.id}>
+                          {r.nama_warna} ({r.nama_produk || 'Umum'})
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  {!paintCalculation.dapat_dibuat && (
-                    <p className="text-[11px] font-bold text-rose-600 mt-2">
-                      ⚠️ Stok bahan dasar tidak mencukupi untuk membuat oplosan ini!
-                    </p>
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">Jumlah Output (kg)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={catQtyInput}
+                      onChange={(e) => setCatQtyInput(parseFloat(e.target.value) || 1)}
+                      className="w-full p-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 rounded-xl"
+                    />
+                  </div>
+
+                  {paintCalculation && (
+                    <div className="p-3 bg-blue-50 dark:bg-gray-700/50 rounded-xl border border-blue-100 space-y-2">
+                      <h4 className="text-xs font-bold text-blue-900 dark:text-blue-200">
+                        Kebutuhan Bahan Oplosan:
+                      </h4>
+                      <div className="space-y-1 text-xs">
+                        {paintCalculation.komponen ? (
+                          paintCalculation.komponen.map((b: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center text-[11px]">
+                              <span>• {b.bahan}</span>
+                              <span className="text-gray-700 font-bold">{b.jumlah}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-[10px] text-gray-400">Loading formula...</p>
+                        )}
+                      </div>
+                    </div>
                   )}
-                </div>
+                </>
               )}
             </div>
 
@@ -778,8 +868,7 @@ export default function POSPage() {
               </button>
               <button
                 onClick={handleAddCustomPaintToCart}
-                disabled={!paintCalculation?.dapat_dibuat}
-                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg disabled:opacity-50 transition"
+                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition"
               >
                 Tambahkan ke Keranjang
               </button>

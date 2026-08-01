@@ -12,6 +12,15 @@ export interface Produk {
   is_custom_mix: boolean;
   created_at?: string;
   updated_at?: string;
+  variasi?: Array<{
+    id: string;
+    nama_warna: string;
+    kode_hex: string;
+    harga_tambahan: number;
+    stok_warna: number;
+  }>;
+  harga_eceran_per_unit?: number;
+  harga_grosir_per_unit?: number;
 }
 
 export interface Pelanggan {
@@ -40,6 +49,8 @@ export interface CartItem {
   mix_detail?: {
     resep_id?: string;
     nama_warna?: string;
+    variation_id?: string;
+    qty?: number;
     resep?: Array<{ produk_id: string; nama?: string; qty: number; satuan?: string }>;
   } | null;
 }

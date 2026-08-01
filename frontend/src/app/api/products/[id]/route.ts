@@ -38,6 +38,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const imageUrl = body.image_url || '';
 
+    const extraData = {
+      variasi: body.variasi || [],
+      harga_eceran: parseFloat(body.harga_eceran || '0'),
+      harga_grosir: parseFloat(body.harga_grosir || '0'),
+      harga_eceran_per_unit: parseFloat(body.harga_eceran_per_unit || '0'),
+      harga_grosir_per_unit: parseFloat(body.harga_grosir_per_unit || '0'),
+    };
+
     const updated = await prisma.products.update({
       where: { id: productId },
       data: {
@@ -46,6 +54,19 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         base_unit_id: unit.id,
         product_type: body.is_custom_mix ? 'custom_mix' : 'stocked',
         image_url: imageUrl,
+        aliases: extraData,
+      },
+    });
+
+    // Upsert inventory balance
+    await prisma.inventory_balances.upsert({
+      where: { product_id: productId },
+      update: {
+        on_hand_base_qty: parseFloat(body.stok || '0'),
+      },
+      create: {
+        product_id: productId,
+        on_hand_base_qty: parseFloat(body.stok || '0'),
       },
     });
 
@@ -57,10 +78,13 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       satuan_beli: body.satuan_beli,
       satuan_jual: [body.satuan_beli],
       stok: parseFloat(body.stok || '0'),
-      harga_eceran: parseFloat(body.harga_eceran || '0'),
-      harga_grosir: parseFloat(body.harga_grosir || '0'),
+      harga_eceran: extraData.harga_eceran,
+      harga_grosir: extraData.harga_grosir,
+      harga_eceran_per_unit: extraData.harga_eceran_per_unit,
+      harga_grosir_per_unit: extraData.harga_grosir_per_unit,
       image_url: updated.image_url || body.image_url || '',
       is_custom_mix: body.is_custom_mix || false,
+      variasi: extraData.variasi,
     });
   } catch (error: any) {
     console.error('Prisma product PUT error:', error);

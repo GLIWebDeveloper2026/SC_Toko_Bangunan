@@ -61,17 +61,22 @@ export const usePOSStore = create<POSState>((set, get) => ({
 
   addToCart: (produk, mixDetail = null) => {
     const { cart, selectedCustomer } = get();
-    const existingIndex = cart.findIndex((item) => item.produk_id === produk.id);
+    
+    const targetItemId = mixDetail?.variation_id 
+      ? `${produk.id}__var__${mixDetail.variation_id}`
+      : produk.id;
+
+    const existingIndex = cart.findIndex((item) => item.produk_id === targetItemId);
 
     const defaultUnit = produk.satuan_jual && produk.satuan_jual.length > 0 ? produk.satuan_jual[0] : 'unit';
     const eceran = parseFloat(produk.harga_eceran);
     const grosir = parseFloat(produk.harga_grosir);
 
     if (existingIndex > -1) {
-      // Item already in cart, increment quantity
       const updatedCart = [...cart];
       const item = updatedCart[existingIndex];
-      const newQty = item.qty + 1;
+      const qtyIncrement = mixDetail?.qty !== undefined ? mixDetail.qty : 1;
+      const newQty = item.qty + qtyIncrement;
       const { hargaSatuan, isGrosir } = calculateActivePrice(
         { ...item, qty: newQty },
         selectedCustomer
@@ -86,8 +91,7 @@ export const usePOSStore = create<POSState>((set, get) => ({
 
       set({ cart: updatedCart });
     } else {
-      // New item
-      const initialQty = 1;
+      const initialQty = mixDetail?.qty !== undefined ? mixDetail.qty : 1;
       const { hargaSatuan, isGrosir } = calculateActivePrice(
         {
           qty: initialQty,
@@ -98,9 +102,13 @@ export const usePOSStore = create<POSState>((set, get) => ({
         selectedCustomer
       );
 
+      const displayName = mixDetail?.nama_warna 
+        ? `${produk.nama} (${mixDetail.nama_warna})`
+        : produk.nama;
+
       const newItem: CartItem = {
-        produk_id: produk.id,
-        nama_produk: produk.nama,
+        produk_id: targetItemId,
+        nama_produk: displayName,
         qty: initialQty,
         satuan_display: defaultUnit,
         harga_eceran: eceran,
@@ -108,7 +116,7 @@ export const usePOSStore = create<POSState>((set, get) => ({
         min_qty_grosir: produk.min_qty_grosir,
         harga_satuan: hargaSatuan,
         is_grosir: isGrosir,
-        is_custom_mix: produk.is_custom_mix,
+        is_custom_mix: produk.is_custom_mix || !!mixDetail?.variation_id,
         mix_detail: mixDetail,
       };
 

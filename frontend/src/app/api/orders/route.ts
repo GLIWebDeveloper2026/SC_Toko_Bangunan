@@ -42,36 +42,7 @@ export async function GET() {
       return NextResponse.json(mapped);
     }
 
-    // Fallback Data Dummy Penjualan Dinamis 7 Hari Terakhir untuk Mengaktifkan Grafik Dashboard
-    const today = new Date();
-    const mockOrders = Array.from({ length: 14 }).map((_, i) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - (i % 7));
-      const dateStr = d.toISOString().split('T')[0];
-      const nominal = 1200000 + (i * 350000) % 4500000;
-
-      return {
-        id: `mock-ord-${i + 1}`,
-        kode_transaksi: `TRX-${20260801 + i}`,
-        tanggal: dateStr,
-        created_at: d.toISOString(),
-        pelanggan_nama: i % 2 === 0 ? 'Pak Wowo (PT Bangun Jaya)' : 'Pelanggan Umum',
-        metode_bayar: 'cash',
-        status_bayar: 'lunas',
-        subtotal: nominal,
-        diskon: 0,
-        total: nominal,
-        bayar: nominal,
-        kembalian: 0,
-        kasir_nama: 'Budi (Kasir POS)',
-        items: [
-          { id: '1', produk_nama: 'Semen Tiga Roda 50kg', qty: 10, satuan: 'sak', harga_satuan: 68000, subtotal: 680000 },
-          { id: '2', produk_nama: 'Pipa PVC Wavin 1/2"', qty: 5, satuan: 'batang', harga_satuan: 32000, subtotal: 160000 },
-        ],
-      };
-    });
-
-    return NextResponse.json(mockOrders);
+    return NextResponse.json([]);
   } catch (error: any) {
     console.error('Prisma orders GET error:', error);
     return NextResponse.json([]);
@@ -96,6 +67,102 @@ export async function POST(req: Request) {
         due_total: Math.max(0, (body.total || 0) - (body.bayar || 0)),
       },
     });
+
+    if (body.items && body.items.length > 0) {
+      for (const item of body.items) {
+        const rawProductId = item.produk_id.split('__var__')[0];
+        const isVar = item.produk_id.includes('__var__');
+        const varId = isVar ? item.produk_id.split('__var__')[1] : null;
+
+        const productIdBigInt = BigInt(rawProductId);
+
+        const product = await prisma.products.findUnique({
+          where: { id: productIdBigInt },
+          include: { product_units: true },
+        });
+
+        if (!product) continue;
+
+        const productUnitId = product.product_units?.[0]?.id || product.base_unit_id;
+
+        await prisma.order_items.create({
+          data: {
+            order_id: newOrder.id,
+            product_id: product.id,
+            product_unit_id: productUnitId,
+            product_name_snapshot: item.nama_produk.slice(0, 150),
+            unit_name_snapshot: item.satuan_display || 'pcs',
+            conversion_snapshot: 1,
+            quantity: item.qty || 1,
+            base_quantity: item.qty || 1,
+            unit_price: item.harga_satuan || 0,
+            line_total: (item.harga_satuan || 0) * (item.qty || 1),
+          },
+        });
+
+        const qtyToDeduct = parseFloat(item.qty || '1');
+
+        if (product.product_type === 'custom_mix' || product.aliases) {
+          let extraData: any = {};
+          try {
+            extraData = typeof product.aliases === 'string' ? JSON.parse(product.aliases) : product.aliases;
+          } catch (e) {
+            extraData = {};
+          }
+
+          if (extraData && extraData.variasi && extraData.variasi.length > 0 && varId && varId !== 'manual') {
+            extraData.variasi = extraData.variasi.map((v: any) => {
+              if (v.id === varId) {
+                const currentVarStok = parseFloat(v.stok_warna ?? v.stok ?? 0);
+                return {
+                  ...v,
+                  stok_warna: Math.max(0, currentVarStok - qtyToDeduct),
+                  stok: Math.max(0, currentVarStok - qtyToDeduct),
+                };
+              }
+              return v;
+            });
+
+            await prisma.products.update({
+              where: { id: product.id },
+              data: { aliases: extraData },
+            });
+
+            const totalVarStok = extraData.variasi.reduce((sum: number, v: any) => sum + (parseFloat(v.stok_warna) || 0), 0);
+            
+            await prisma.inventory_balances.upsert({
+              where: { product_id: product.id },
+              update: { on_hand_base_qty: totalVarStok },
+              create: { product_id: product.id, on_hand_base_qty: totalVarStok },
+            });
+          } else {
+            const balance = await prisma.inventory_balances.findUnique({
+              where: { product_id: product.id },
+            });
+            const currentQty = balance ? Number(balance.on_hand_base_qty) : 0;
+            const newQty = Math.max(0, currentQty - qtyToDeduct);
+
+            await prisma.inventory_balances.upsert({
+              where: { product_id: product.id },
+              update: { on_hand_base_qty: newQty },
+              create: { product_id: product.id, on_hand_base_qty: newQty },
+            });
+          }
+        } else {
+          const balance = await prisma.inventory_balances.findUnique({
+            where: { product_id: product.id },
+          });
+          const currentQty = balance ? Number(balance.on_hand_base_qty) : 0;
+          const newQty = Math.max(0, currentQty - qtyToDeduct);
+
+          await prisma.inventory_balances.upsert({
+            where: { product_id: product.id },
+            update: { on_hand_base_qty: newQty },
+            create: { product_id: product.id, on_hand_base_qty: newQty },
+          });
+        }
+      }
+    }
 
     return NextResponse.json({
       id: newOrder.id.toString(),

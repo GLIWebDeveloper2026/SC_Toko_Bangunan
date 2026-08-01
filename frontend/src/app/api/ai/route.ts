@@ -190,13 +190,13 @@ Produk kategori **Semen & Cat Custom Mix** menjadi kontributor margin tertinggi.
           });
         }
         
-        // Fallback jika API key tidak memiliki akses ke DALL-E (Tier 0 / Restricted key)
+        console.error('OpenAI DALL-E generation failed:', data);
+        const errMessage = data.error?.message || 'OpenAI API key does not have access to DALL-E or quota has been exceeded.';
         return NextResponse.json({
-          success: true,
+          success: false,
+          error: errMessage,
           image_url: targetImage,
-          is_hd: true,
-          resolution: '4K Ultra-HD Crisp',
-          message: 'Foto di-enhance ke HD (AI Sharpness Applied)',
+          is_hd: false,
         });
       } else {
         // Fallback Demo HD Sharpening

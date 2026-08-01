@@ -218,20 +218,11 @@ export default function PesananOnlinePage() {
   return (
     <div className="space-y-6">
       <BreadcrumbComp title="Pesanan Online E-Commerce" image="/images/icon/order.png" items={[{ to: '/', title: 'Home' }, { title: 'Pesanan Online' }]} />
-
-      {/* Header & Reset Button */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">Pesanan Online E-Commerce</h1>
           <p className="text-xs text-gray-500">Konfirmasi pesanan masuk, update pengiriman, hapus pesanan selesai, dan kelola pembatalan</p>
         </div>
-        <button
-          onClick={resetSeedData}
-          className="flex items-center gap-1.5 px-3 py-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 rounded-xl text-xs font-bold transition self-start sm:self-auto"
-        >
-          <IconRefresh className="w-4 h-4" />
-          Reset Seed Data Dummy
-        </button>
       </div>
 
       {/* Filter Status Tabs */}

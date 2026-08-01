@@ -56,13 +56,15 @@ export default function ProdukPage() {
     nama: '',
     kategori: 'semen',
     satuan_beli: 'sak',
-    satuan_jual: 'sak, kg',
     stok: '0',
     harga_eceran: '0',
     harga_grosir: '0',
+    harga_eceran_per_unit: '0',
+    harga_grosir_per_unit: '0',
     min_qty_grosir: '',
     is_custom_mix: false,
     image_url: '',
+    variasi: [] as any[],
   });
 
   const { data: produkListRaw = [], isLoading } = useQuery({
@@ -144,13 +146,15 @@ export default function ProdukPage() {
       nama: '',
       kategori: 'Cat Tembok',
       satuan_beli: 'kaleng',
-      satuan_jual: 'kaleng',
       stok: '0',
       harga_eceran: '0',
       harga_grosir: '0',
+      harga_eceran_per_unit: '0',
+      harga_grosir_per_unit: '0',
       min_qty_grosir: '',
       is_custom_mix: false,
       image_url: '',
+      variasi: [],
     });
   };
 
@@ -160,13 +164,15 @@ export default function ProdukPage() {
       nama: prod.nama,
       kategori: prod.kategori,
       satuan_beli: prod.satuan_beli,
-      satuan_jual: prod.satuan_jual ? prod.satuan_jual.join(', ') : 'unit',
-      stok: prod.stok,
-      harga_eceran: prod.harga_eceran,
-      harga_grosir: prod.harga_grosir,
+      stok: prod.stok ? prod.stok.toString() : '0',
+      harga_eceran: prod.harga_eceran ? prod.harga_eceran.toString() : '0',
+      harga_grosir: prod.harga_grosir ? prod.harga_grosir.toString() : '0',
+      harga_eceran_per_unit: prod.harga_eceran_per_unit ? prod.harga_eceran_per_unit.toString() : '0',
+      harga_grosir_per_unit: prod.harga_grosir_per_unit ? prod.harga_grosir_per_unit.toString() : '0',
       min_qty_grosir: prod.min_qty_grosir ? prod.min_qty_grosir.toString() : '',
-      is_custom_mix: prod.is_custom_mix,
+      is_custom_mix: prod.is_custom_mix || false,
       image_url: prod.image_url || '',
+      variasi: prod.variasi || [],
     });
     setShowModal(true);
   };
@@ -203,20 +209,32 @@ export default function ProdukPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const satuanJualArray = formData.satuan_jual.split(',').map((s) => s.trim()).filter(Boolean);
+
+    let computedStok = parseFloat(formData.stok);
+    if (formData.is_custom_mix && formData.variasi && formData.variasi.length > 0) {
+      computedStok = formData.variasi.reduce((sum, v) => sum + (parseFloat(v.stok_warna) || 0), 0);
+    }
+
+    const eceranVal = parseFloat(formData.harga_eceran || '0');
+    const grosirVal = parseFloat(formData.harga_grosir || '0');
+    const eceranPerUnit = computedStok > 0 ? (eceranVal / computedStok) : 0;
+    const grosirPerUnit = computedStok > 0 ? (grosirVal / computedStok) : 0;
 
     const payload = {
       nama: formData.nama,
       kategori: formData.kategori,
       satuan_beli: formData.satuan_beli,
-      satuan_jual: satuanJualArray,
-      konversi: { [satuanJualArray[0] || 'unit']: 1 },
-      stok: parseFloat(formData.stok),
-      harga_eceran: parseFloat(formData.harga_eceran),
-      harga_grosir: parseFloat(formData.harga_grosir),
+      satuan_jual: [formData.satuan_beli],
+      konversi: { [formData.satuan_beli]: 1 },
+      stok: computedStok,
+      harga_eceran: eceranVal,
+      harga_grosir: grosirVal,
+      harga_eceran_per_unit: eceranPerUnit,
+      harga_grosir_per_unit: grosirPerUnit,
       min_qty_grosir: formData.min_qty_grosir ? parseInt(formData.min_qty_grosir, 10) : null,
       is_custom_mix: formData.is_custom_mix,
       image_url: formData.image_url,
+      variasi: formData.is_custom_mix ? formData.variasi : [],
     };
 
     saveMutation.mutate(payload);
@@ -376,9 +394,8 @@ export default function ProdukPage() {
                       </td>
                       <td className="p-4">
                         <span
-                          className={`font-bold ${
-                            stokNum <= 50 && !prod.is_custom_mix ? 'text-rose-600' : 'text-gray-900 dark:text-white'
-                          }`}
+                          className={`font-bold ${stokNum <= 50 && !prod.is_custom_mix ? 'text-rose-600' : 'text-gray-900 dark:text-white'
+                            }`}
                         >
                           {prod.is_custom_mix ? 'Ditentukan Bahan' : `${formatNumber(stokNum)} ${prod.satuan_jual?.[0] || ''}`}
                         </span>
@@ -509,11 +526,10 @@ export default function ProdukPage() {
                         const file = e.dataTransfer.files?.[0];
                         if (file) handleFileUpload(file);
                       }}
-                      className={`flex-1 cursor-pointer p-4 border-2 border-dashed rounded-2xl transition flex flex-col items-center justify-center text-center group ${
-                        isDragging
+                      className={`flex-1 cursor-pointer p-4 border-2 border-dashed rounded-2xl transition flex flex-col items-center justify-center text-center group ${isDragging
                           ? 'bg-blue-50 dark:bg-blue-900/40 border-blue-500 ring-4 ring-blue-500/20 scale-[1.02]'
                           : 'bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700'
-                      }`}
+                        }`}
                     >
                       <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-1 group-hover:scale-110 transition">
                         <IconBox className="w-5 h-5" />
@@ -539,22 +555,19 @@ export default function ProdukPage() {
                       type="button"
                       onClick={handleEnhanceImageHD}
                       disabled={aiGenerating}
-                      className={`flex-1 p-4 rounded-2xl transition flex flex-col items-center justify-center text-center group ${
-                        formData.image_url
+                      className={`flex-1 p-4 rounded-2xl transition flex flex-col items-center justify-center text-center group ${formData.image_url
                           ? 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25 border border-purple-500 hover:scale-[1.02]'
                           : 'bg-purple-50/60 dark:bg-purple-950/20 hover:bg-purple-100/70 border border-purple-200 dark:border-purple-800/40 opacity-70'
-                      }`}
+                        }`}
                     >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1 transition group-hover:scale-110 ${
-                        formData.image_url
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1 transition group-hover:scale-110 ${formData.image_url
                           ? 'bg-white/20 text-white'
                           : 'bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400'
-                      }`}>
+                        }`}>
                         <IconSparkles className="w-5 h-5" />
                       </div>
-                      <span className={`text-xs font-bold flex items-center gap-1 ${
-                        formData.image_url ? 'text-white' : 'text-purple-700 dark:text-purple-300'
-                      }`}>
+                      <span className={`text-xs font-bold flex items-center gap-1 ${formData.image_url ? 'text-white' : 'text-purple-700 dark:text-purple-300'
+                        }`}>
                         {aiGenerating ? '⏳ Processing HD...' : '✨ AI Studio HD'}
                       </span>
                       <span className={`text-[10px] ${formData.image_url ? 'text-purple-100' : 'text-purple-400'}`}>
@@ -631,117 +644,231 @@ export default function ProdukPage() {
                       </div>
                     </div>
                   </div>
-
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      Satuan Jual (Pisahkan dengan koma)
-                    </label>
-                    <div className="relative">
-                      <IconTag className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                        Harga Eceran Per Unit (Rp)
+                      </label>
                       <input
                         type="text"
-                        required
-                        value={formData.satuan_jual}
-                        onChange={(e) => setFormData({ ...formData, satuan_jual: e.target.value })}
-                        className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500 font-medium"
-                        placeholder="sak, palet, kg"
+                        disabled
+                        value={
+                          (() => {
+                            const curStok = formData.is_custom_mix && formData.variasi && formData.variasi.length > 0
+                              ? formData.variasi.reduce((sum, v) => sum + (parseFloat(v.stok_warna) || 0), 0)
+                              : parseFloat(formData.stok || '0');
+                            return curStok > 0 ? (parseFloat(formData.harga_eceran || '0') / curStok).toFixed(2) : '0.00';
+                          })()
+                        }
+                        className="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-500 cursor-not-allowed outline-none"
+                        placeholder="Auto"
                       />
                     </div>
-                  </div>
-                </div>
-
-                <hr className="border-slate-100 dark:border-slate-800" />
-
-                {/* 3. Stok & Harga */}
-                <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white tracking-wide flex items-center gap-2">
-                    <span className="text-slate-400">3.</span> Stok & Harga
-                  </h4>
-
-                  <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                        Stok Awal
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                        Harga Grosir Per Unit (Rp)
                       </label>
-                      <div className="relative">
-                        <IconBox className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={formData.stok}
-                          onChange={(e) => setFormData({ ...formData, stok: e.target.value })}
-                          className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                        Harga Eceran (Rp)
-                      </label>
-                      <div className="relative">
-                        <IconShoppingBag className="w-4 h-4 text-blue-500 absolute left-3 top-3" />
-                        <input
-                          type="number"
-                          value={formData.harga_eceran}
-                          onChange={(e) => setFormData({ ...formData, harga_eceran: e.target.value })}
-                          className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                        Harga Grosir (Rp)
-                      </label>
-                      <div className="relative">
-                        <IconShoppingBag className="w-4 h-4 text-emerald-500 absolute left-3 top-3" />
-                        <input
-                          type="number"
-                          value={formData.harga_grosir}
-                          onChange={(e) => setFormData({ ...formData, harga_grosir: e.target.value })}
-                          className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-emerald-600 outline-none"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      Min Qty Tier Grosir (Opsional)
-                    </label>
-                    <div className="relative">
-                      <IconBox className="w-4 h-4 text-purple-400 absolute left-3 top-3" />
                       <input
-                        type="number"
-                        value={formData.min_qty_grosir}
-                        onChange={(e) => setFormData({ ...formData, min_qty_grosir: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none"
-                        placeholder="10"
+                        type="text"
+                        disabled
+                        value={
+                          (() => {
+                            const curStok = formData.is_custom_mix && formData.variasi && formData.variasi.length > 0
+                              ? formData.variasi.reduce((sum, v) => sum + (parseFloat(v.stok_warna) || 0), 0)
+                              : parseFloat(formData.stok || '0');
+                            return curStok > 0 ? (parseFloat(formData.harga_grosir || '0') / curStok).toFixed(2) : '0.00';
+                          })()
+                        }
+                        className="w-full px-4 py-2.5 bg-slate-100 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-500 cursor-not-allowed outline-none"
+                        placeholder="Auto"
                       />
                     </div>
                   </div>
-                </div>
 
-                <hr className="border-slate-100 dark:border-slate-800" />
+                  <hr className="border-slate-100 dark:border-slate-800" />
 
-                {/* 4. Opsi Tambahan */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white tracking-wide flex items-center gap-2">
-                    <span className="text-slate-400">4.</span> Opsi Tambahan
-                  </h4>
-                  <div className="flex items-start gap-2.5 p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800">
-                    <input
-                      type="checkbox"
-                      id="is_custom_mix"
-                      checked={formData.is_custom_mix}
-                      onChange={(e) => setFormData({ ...formData, is_custom_mix: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 rounded mt-0.5"
-                    />
-                    <div>
-                      <label htmlFor="is_custom_mix" className="text-xs font-bold text-slate-800 dark:text-slate-200 block cursor-pointer">
-                        Produk ini adalah Cat Oplosan (Custom Mix)
-                      </label>
-                      <p className="text-[10px] text-slate-400">Centang jika produk ini merupakan cat oplosan / custom mix</p>
+                  {/* 3. Stok & Harga */}
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white tracking-wide flex items-center gap-2">
+                      <span className="text-slate-400">3.</span> Stok & Harga
+                    </h4>
+
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                          Stok Utama
+                        </label>
+                        <div className="relative">
+                          <IconBox className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                          <input
+                            type="number"
+                            step="0.01"
+                            disabled={formData.is_custom_mix}
+                            value={
+                              formData.is_custom_mix
+                                ? formData.variasi.reduce((sum, v) => sum + (parseFloat(v.stok_warna) || 0), 0)
+                                : formData.stok
+                            }
+                            onChange={(e) => setFormData({ ...formData, stok: e.target.value })}
+                            className={`w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none ${formData.is_custom_mix ? 'bg-slate-100 dark:bg-slate-900 text-slate-500 cursor-not-allowed' : 'bg-slate-50 dark:bg-slate-800'
+                              }`}
+                          />
+                        </div>
+                        {formData.is_custom_mix && (
+                          <span className="text-[9px] text-blue-600 font-semibold mt-1 block">
+                            Terkunci: Hasil jumlah variasi
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                          Harga Eceran (Rp)
+                        </label>
+                        <div className="relative">
+                          <IconShoppingBag className="w-4 h-4 text-blue-500 absolute left-3 top-3" />
+                          <input
+                            type="number"
+                            value={formData.harga_eceran}
+                            onChange={(e) => setFormData({ ...formData, harga_eceran: e.target.value })}
+                            className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                          Harga Grosir (Rp)
+                        </label>
+                        <div className="relative">
+                          <IconShoppingBag className="w-4 h-4 text-emerald-500 absolute left-3 top-3" />
+                          <input
+                            type="number"
+                            value={formData.harga_grosir}
+                            onChange={(e) => setFormData({ ...formData, harga_grosir: e.target.value })}
+                            className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-emerald-600 outline-none"
+                          />
+                        </div>
+                      </div>
                     </div>
+
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                        Min Qty Tier Grosir (Opsional)
+                      </label>
+                      <div className="relative">
+                        <IconBox className="w-4 h-4 text-purple-400 absolute left-3 top-3" />
+                        <input
+                          type="number"
+                          value={formData.min_qty_grosir}
+                          onChange={(e) => setFormData({ ...formData, min_qty_grosir: e.target.value })}
+                          className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none"
+                          placeholder="10"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr className="border-slate-100 dark:border-slate-800" />
+
+                  {/* 4. Opsi Tambahan */}
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white tracking-wide flex items-center gap-2">
+                      <span className="text-slate-400">4.</span> Opsi Tambahan
+                    </h4>
+                    <div className="flex items-start gap-2.5 p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800">
+                      <input
+                        type="checkbox"
+                        id="is_custom_mix"
+                        checked={formData.is_custom_mix}
+                        onChange={(e) => setFormData({ ...formData, is_custom_mix: e.target.checked })}
+                        className="w-4 h-4 text-blue-600 rounded mt-0.5"
+                      />
+                      <div>
+                        <label htmlFor="is_custom_mix" className="text-xs font-bold text-slate-800 dark:text-slate-200 block cursor-pointer">
+                          Produk ini memiliki Variasi / Custom
+                        </label>
+                        <p className="text-[10px] text-slate-400">Centang jika produk memiliki variasi (seperti warna cat, ukuran, dll)</p>
+                      </div>
+                    </div>
+
+                    {formData.is_custom_mix && (
+                      <div className="p-4 bg-slate-50/50 dark:bg-slate-850/20 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Daftar Variasi Produk</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newVar = {
+                                id: `var-${Date.now()}`,
+                                nama_warna: '',
+                                kode_hex: '#000000',
+                                harga_tambahan: 0,
+                                stok_warna: 0,
+                              };
+                              setFormData((prev) => ({ ...prev, variasi: [...prev.variasi, newVar] }));
+                            }}
+                            className="bg-blue-500 hover:bg-blue-600 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition"
+                          >
+                            + Tambah Variasi
+                          </button>
+                        </div>
+
+                        {formData.variasi.length === 0 ? (
+                          <p className="text-[11px] text-slate-400 text-center py-2">Belum ada variasi. Klik tambah di atas.</p>
+                        ) : (
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-12 gap-2 px-2 text-[10px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">
+                              <span className="col-span-7">Nama Variasi</span>
+                              <span className="col-span-3 text-center">Stok</span>
+                              <span className="col-span-2"></span>
+                            </div>
+                            {formData.variasi.map((v, index) => (
+                              <div key={v.id} className="grid grid-cols-12 gap-2 items-center bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <div className="col-span-7">
+                                  <input
+                                    type="text"
+                                    placeholder="Nama Variasi (contoh: Putih Salju)"
+                                    required
+                                    value={v.nama_warna}
+                                    onChange={(e) => {
+                                      const updated = [...formData.variasi];
+                                      updated[index].nama_warna = e.target.value;
+                                      setFormData((prev) => ({ ...prev, variasi: updated }));
+                                    }}
+                                    className="w-full px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+                                  />
+                                </div>
+                                <div className="col-span-3">
+                                  <input
+                                    type="number"
+                                    placeholder="Stok"
+                                    required
+                                    value={v.stok_warna}
+                                    onChange={(e) => {
+                                      const updated = [...formData.variasi];
+                                      updated[index].stok_warna = parseFloat(e.target.value || '0');
+                                      setFormData((prev) => ({ ...prev, variasi: updated }));
+                                    }}
+                                    className="w-full px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold outline-none text-center"
+                                  />
+                                </div>
+                                <div className="col-span-2 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = formData.variasi.filter((item) => item.id !== v.id);
+                                      setFormData((prev) => ({ ...prev, variasi: updated }));
+                                    }}
+                                    className="text-rose-600 hover:text-rose-700 text-xs font-bold px-2 py-1"
+                                  >
+                                    Hapus
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -799,12 +926,12 @@ export default function ProdukPage() {
                         <span className="font-bold text-slate-800 dark:text-slate-200">{formData.satuan_beli || '-'}</span>
                       </div>
                       <div className="py-2 flex justify-between gap-2">
-                        <span className="text-slate-400 flex items-center gap-1.5"><IconTag className="w-3.5 h-3.5" /> Satuan Jual</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{formData.satuan_jual || '-'}</span>
-                      </div>
-                      <div className="py-2 flex justify-between gap-2">
-                        <span className="text-slate-400 flex items-center gap-1.5"><IconBox className="w-3.5 h-3.5" /> Stok Awal</span>
-                        <span className="font-bold text-slate-800 dark:text-slate-200">{formData.stok || '0'}</span>
+                        <span className="text-slate-400 flex items-center gap-1.5"><IconBox className="w-3.5 h-3.5" /> Stok Utama</span>
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {formData.is_custom_mix
+                            ? formData.variasi.reduce((sum, v) => sum + (parseFloat(v.stok_warna) || 0), 0)
+                            : formData.stok}
+                        </span>
                       </div>
                       <div className="py-2 flex justify-between gap-2">
                         <span className="text-slate-400 flex items-center gap-1.5"><IconShoppingBag className="w-3.5 h-3.5" /> Harga Eceran</span>
@@ -813,6 +940,14 @@ export default function ProdukPage() {
                       <div className="py-2 flex justify-between gap-2">
                         <span className="text-slate-400 flex items-center gap-1.5"><IconShoppingBag className="w-3.5 h-3.5" /> Harga Grosir</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatRupiah(parseFloat(formData.harga_grosir || '0'))}</span>
+                      </div>
+                      <div className="py-2 flex justify-between gap-2">
+                        <span className="text-slate-400 flex items-center gap-1.5"><IconShoppingBag className="w-3.5 h-3.5" /> Eceran / Unit</span>
+                        <span className="font-bold text-blue-500">{formatRupiah(parseFloat(formData.harga_eceran_per_unit || '0'))}</span>
+                      </div>
+                      <div className="py-2 flex justify-between gap-2">
+                        <span className="text-slate-400 flex items-center gap-1.5"><IconShoppingBag className="w-3.5 h-3.5" /> Grosir / Unit</span>
+                        <span className="font-bold text-emerald-500">{formatRupiah(parseFloat(formData.harga_grosir_per_unit || '0'))}</span>
                       </div>
                       {formData.min_qty_grosir && (
                         <div className="py-2 flex justify-between gap-2">
