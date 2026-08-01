@@ -61,7 +61,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 8px 0;
+  margin: 6px 0;
+  padding-left: 6px;
 }
 
 /* Menu Item */
@@ -76,58 +77,61 @@
   max-width: 48px;
   max-height: 48px;
   margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
   padding: 0 !important;
+  padding-left: 4px !important;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0 !important;
-  border-radius: 16px !important;
+  border-radius: 14px !important;
   background: transparent !important;
-  color: #64748B !important;
+  color: #94A3B8 !important;
   box-shadow: none !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.2s ease, transform 0.2s ease, filter 0.2s ease;
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]>div:first-child,
 .minimized-sidebar-item svg {
-  width: 24px !important;
-  height: 24px !important;
+  width: 23px !important;
+  height: 23px !important;
   display: grid;
-  flex: 0 0 24px;
+  flex: 0 0 23px;
   place-items: center;
-  border-radius: 14px;
-  background: transparent;
-  color: #64748B !important;
+  border-radius: 10px;
+  background: transparent !important;
+  color: #94A3B8 !important;
   opacity: 1 !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.2s ease, filter 0.2s ease, transform 0.2s ease;
 }
 
-/* Hover - Smooth scale & highlight */
+/* Hover — Hanya nyalakan warna ikon, tanpa background */
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
 .minimized-sidebar-item:hover {
-  background: rgba(14, 165, 233, 0.08) !important;
-  color: #0284C7 !important;
-  transform: scale(1.08);
+  background: transparent !important;
+  color: #0ea5e9 !important;
+  transform: scale(1.05);
 }
 
 .minimized-sidebar-item[data-slot="sidebar-menu-button"]:hover>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover>div:first-child,
 .minimized-sidebar-item:hover svg {
   background: transparent !important;
-  color: #0284C7 !important;
-  filter: drop-shadow(0 2px 8px rgba(2, 132, 199, 0.3));
+  color: #0ea5e9 !important;
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.4));
 }
 
-/* Active / Selected Fix — Tanpa Background Biru Tebal */
+/* Active / Selected — Nyala terang tanpa background */
 .minimized-sidebar-item.is-active[data-slot="sidebar-menu-button"],
 .minimized-sidebar-item.is-selected,
 .minimized-sidebar-item.is-selected [data-slot="sidebar-menu-button"],
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] {
   background: transparent !important;
   box-shadow: none !important;
-  color: #0284C7 !important;
+  color: #0ea5e9 !important;
 }
 
 .minimized-sidebar-item.is-active[data-slot="sidebar-menu-button"]>div:first-child,
@@ -136,12 +140,12 @@
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"]>div:first-child,
 .minimized-sidebar-item [data-slot="sidebar-menu-button"][data-active="true"] svg {
   background: transparent !important;
-  color: #0284C7 !important;
+  color: #0ea5e9 !important;
   box-shadow: none !important;
   padding: 0 !important;
   width: 24px !important;
   height: 24px !important;
-  filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.45));
+  filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.5));
 }
 
 /* Icon */
@@ -185,8 +189,14 @@
 }
 
 .dark [data-slot="sidebar-menu-button"]:hover {
-  background: #1E293B !important;
-  color: #60A5FA !important;
+  background: transparent !important;
+  color: #38BDF8 !important;
+}
+
+.dark .minimized-sidebar-item [data-slot="sidebar-menu-button"]:hover,
+.dark .minimized-sidebar-item:hover {
+  background: transparent !important;
+  color: #38BDF8 !important;
 }
 
 .dark [data-slot="sidebar-menu-button"][data-active="true"],

@@ -63,10 +63,10 @@ const renderSidebarItems = (
     const linkTarget = item.url?.startsWith('https') ? '_blank' : '_self'
 
     const itemClassNames = isCollapsed
-      ? `minimized-sidebar-item mt-1.5 transition-all duration-200 ${
+      ? `minimized-sidebar-item mt-1 transition-colors duration-200 ${
           isSelected
-            ? 'is-selected is-active !bg-transparent !text-sky-500 font-bold scale-110 drop-shadow-[0_0_8px_rgba(14,165,233,0.6)]'
-            : '!bg-transparent !text-slate-500 dark:!text-slate-400 opacity-100 hover:!text-sky-500 hover:scale-110 transition-transform'
+            ? 'is-selected is-active !bg-transparent !text-sky-500 font-bold drop-shadow-[0_0_8px_rgba(14,165,233,0.5)]'
+            : '!bg-transparent !text-slate-400 dark:!text-slate-500 hover:!text-sky-500 transition-colors'
         }`
       : isSubItem
       ? `mt-0.5 text-link dark:text-darklink !hover:bg-transparent ${

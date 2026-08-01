@@ -6,7 +6,7 @@ import SidebarContent from './Sidebaritems'
 import SimpleBar from 'simplebar-react'
 import { Icon } from '@iconify/react'
 import FullLogo from '../shared/logo/FullLogo'
-import { useSidebarStore } from '@/store/useSidebarStore'
+import { useSidebarStore } from '@/stores/sidebar.store'
 import {
   AMLogo,
   AMMenu,
